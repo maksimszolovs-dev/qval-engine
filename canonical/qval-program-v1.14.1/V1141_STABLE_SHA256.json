@@ -1,0 +1,1172 @@
+[
+  {
+    "path": "01_QVal_Program_Guide.docx",
+    "sha256": "89d04638e64903a49e205c239d7af1641ace049d70ee5ec0b4b4bcf79d97d473",
+    "size": 44463
+  },
+  {
+    "path": "02_QVal_Analysis_Guide.docx",
+    "sha256": "ec510e6b844062aa2bfb74fcf9aaacd00683e30f252ed5c17b4ed2649e9ab037",
+    "size": 49646
+  },
+  {
+    "path": "CHECK_RC7_SETUP.R",
+    "sha256": "882c02ccc44fe97f53d9d751ab98eef60a165ac388d4d63d9eb042ff6f7e4206",
+    "size": 593
+  },
+  {
+    "path": "EXAMPLES/ADAPTATION/ADAPT_01_Confirm_First.xlsx",
+    "sha256": "715fba343919440032ca0401fb9d69e0496d14d6c2e9036fec5fdda28c7118a9",
+    "size": 492596
+  },
+  {
+    "path": "EXAMPLES/ADAPTATION/ADAPT_02_Group_Equivalence.xlsx",
+    "sha256": "715fba343919440032ca0401fb9d69e0496d14d6c2e9036fec5fdda28c7118a9",
+    "size": 492596
+  },
+  {
+    "path": "EXAMPLES/NEW/NEW_01_Core_Structure.xlsx",
+    "sha256": "adf7460a20b772765a9726e8dea0788281a5d6ba2158c14ca305b2f236c963db",
+    "size": 461884
+  },
+  {
+    "path": "EXAMPLES/NEW/NEW_02_Construct_Criterion_KnownGroups.xlsx",
+    "sha256": "253b5464dabbd32e01e276c8cfe0aef9ae9252597f47d389f8a0ab90da784e06",
+    "size": 535465
+  },
+  {
+    "path": "EXAMPLES/NEW/NEW_03_Cognitive_TestRetest_Responsiveness.xlsx",
+    "sha256": "253b5464dabbd32e01e276c8cfe0aef9ae9252597f47d389f8a0ab90da784e06",
+    "size": 535465
+  },
+  {
+    "path": "EXAMPLES/NEW/NEW_04_Full_Workflow.xlsx",
+    "sha256": "253b5464dabbd32e01e276c8cfe0aef9ae9252597f47d389f8a0ab90da784e06",
+    "size": 535465
+  },
+  {
+    "path": "EXAMPLES/README_EXAMPLES.txt",
+    "sha256": "ba9b35ec8bac9fb387558560d8a23e23466ef617547516858f73a79353f8b7a0",
+    "size": 1497
+  },
+  {
+    "path": "EXAMPLES/REVISED_POST_HOC/12_TARGETED_CROSS_LOADINGS_example.xlsx",
+    "sha256": "b310c9cea8d53820a61014fcea9373b8e2b95c8ee17202a72ff95c9aa00e1394",
+    "size": 3973
+  },
+  {
+    "path": "GENERATE_STRESS_FIXTURES.R",
+    "sha256": "ec79088b13b27b615dc17ebe3f93cc4fceed521bcb80d440cbf2a86cd2015ca7",
+    "size": 8680
+  },
+  {
+    "path": "QVal_Input_Template.xlsx",
+    "sha256": "290da48516cc3a5313235012bb2f7a08119c3421383c1ef10e9eddf968a3bf19",
+    "size": 286110
+  },
+  {
+    "path": "RC7_TEST_CONTRACTS.R",
+    "sha256": "87ea862cfe45afb1239fc34370d4fc8791213a6078d15ca200ffbdfae37ac387",
+    "size": 2963
+  },
+  {
+    "path": "REGRESSION_TESTS/EXPECTED_RESULTS.md",
+    "sha256": "0aacda2a67935bd2b1a793ce5e1a36e01b167a4a0e5dcacd39855918d10cf283",
+    "size": 3604
+  },
+  {
+    "path": "REGRESSION_TESTS/README_REGRESSION_TESTS.txt",
+    "sha256": "82cee2cfb472cf935cfa0a27226690c96cd43ebf5d4a0782619e6e49a5c7638c",
+    "size": 1081
+  },
+  {
+    "path": "REGRESSION_TESTS/STRESS_RC7/STRESS_CASE_MANIFEST.csv",
+    "sha256": "db87a458a0f2f057526e89caf788c18bcea012c1885b117e4bc0f108f7e10dc3",
+    "size": 1405
+  },
+  {
+    "path": "REGRESSION_TESTS/STRESS_RC7/T10_MIXED_ADAPTATION/EXPECTED_CROSS.csv",
+    "sha256": "b439b40aecba2a77bf59a5953592b311b09d5d1534542ca39e0eb753a97d894b",
+    "size": 38
+  },
+  {
+    "path": "REGRESSION_TESTS/STRESS_RC7/T10_MIXED_ADAPTATION/EXPECTED_PRIMARY_MAP.csv",
+    "sha256": "1502953b6cdf99ed82e420509d060f3aca5b1067f03809f35fed71b040b90cfe",
+    "size": 245
+  },
+  {
+    "path": "REGRESSION_TESTS/STRESS_RC7/T10_MIXED_ADAPTATION/EXPECTED_RESIDUAL.csv",
+    "sha256": "e10b59aba33a3d4fa1e195a904328a63d12ef76eaada766f008ab3383e6659a1",
+    "size": 38
+  },
+  {
+    "path": "REGRESSION_TESTS/STRESS_RC7/T10_MIXED_ADAPTATION/T10_MIXED_ADAPTATION.xlsx",
+    "sha256": "6204e53ef56496220baedcb6aaa94d11d6e4e8b844330c9f9aae36adc0e8c0ea",
+    "size": 68848
+  },
+  {
+    "path": "REGRESSION_TESTS/STRESS_RC7/T11_MIXED_REVISED/EXPECTED_CROSS.csv",
+    "sha256": "b439b40aecba2a77bf59a5953592b311b09d5d1534542ca39e0eb753a97d894b",
+    "size": 38
+  },
+  {
+    "path": "REGRESSION_TESTS/STRESS_RC7/T11_MIXED_REVISED/EXPECTED_PRIMARY_MAP.csv",
+    "sha256": "1502953b6cdf99ed82e420509d060f3aca5b1067f03809f35fed71b040b90cfe",
+    "size": 245
+  },
+  {
+    "path": "REGRESSION_TESTS/STRESS_RC7/T11_MIXED_REVISED/EXPECTED_RESIDUAL.csv",
+    "sha256": "e10b59aba33a3d4fa1e195a904328a63d12ef76eaada766f008ab3383e6659a1",
+    "size": 38
+  },
+  {
+    "path": "REGRESSION_TESTS/STRESS_RC7/T11_MIXED_REVISED/T11_MIXED_REVISED.xlsx",
+    "sha256": "adc49350130b2a3e44dffbb5f072bd7d09f078df20f0247b59b9aaf7d16ba629",
+    "size": 68860
+  },
+  {
+    "path": "REGRESSION_TESTS/STRESS_RC7/T12_MIXED_REVISED_SEED2/EXPECTED_CROSS.csv",
+    "sha256": "b439b40aecba2a77bf59a5953592b311b09d5d1534542ca39e0eb753a97d894b",
+    "size": 38
+  },
+  {
+    "path": "REGRESSION_TESTS/STRESS_RC7/T12_MIXED_REVISED_SEED2/EXPECTED_PRIMARY_MAP.csv",
+    "sha256": "1502953b6cdf99ed82e420509d060f3aca5b1067f03809f35fed71b040b90cfe",
+    "size": 245
+  },
+  {
+    "path": "REGRESSION_TESTS/STRESS_RC7/T12_MIXED_REVISED_SEED2/EXPECTED_RESIDUAL.csv",
+    "sha256": "e10b59aba33a3d4fa1e195a904328a63d12ef76eaada766f008ab3383e6659a1",
+    "size": 38
+  },
+  {
+    "path": "REGRESSION_TESTS/STRESS_RC7/T12_MIXED_REVISED_SEED2/T12_MIXED_REVISED_SEED2.xlsx",
+    "sha256": "879702332797a03d1494b21f4dc3adc61513042a25c54de6a243767d3a9404b1",
+    "size": 68779
+  },
+  {
+    "path": "REGRESSION_TESTS/STRESS_RC7/T13_MIXED_HIGH_CORRELATION/EXPECTED_CROSS.csv",
+    "sha256": "b439b40aecba2a77bf59a5953592b311b09d5d1534542ca39e0eb753a97d894b",
+    "size": 38
+  },
+  {
+    "path": "REGRESSION_TESTS/STRESS_RC7/T13_MIXED_HIGH_CORRELATION/EXPECTED_PRIMARY_MAP.csv",
+    "sha256": "1502953b6cdf99ed82e420509d060f3aca5b1067f03809f35fed71b040b90cfe",
+    "size": 245
+  },
+  {
+    "path": "REGRESSION_TESTS/STRESS_RC7/T13_MIXED_HIGH_CORRELATION/EXPECTED_RESIDUAL.csv",
+    "sha256": "e10b59aba33a3d4fa1e195a904328a63d12ef76eaada766f008ab3383e6659a1",
+    "size": 38
+  },
+  {
+    "path": "REGRESSION_TESTS/STRESS_RC7/T13_MIXED_HIGH_CORRELATION/T13_MIXED_HIGH_CORRELATION.xlsx",
+    "sha256": "17414a7d9b201d531f0de2255e8f9689fe408c507a028e79537a83e6c2ee7a79",
+    "size": 85473
+  },
+  {
+    "path": "REGRESSION_TESTS/STRESS_RC7/T14_HIGH_CORRELATION_ONLY/EXPECTED_CROSS.csv",
+    "sha256": "b439b40aecba2a77bf59a5953592b311b09d5d1534542ca39e0eb753a97d894b",
+    "size": 38
+  },
+  {
+    "path": "REGRESSION_TESTS/STRESS_RC7/T14_HIGH_CORRELATION_ONLY/EXPECTED_PRIMARY_MAP.csv",
+    "sha256": "1502953b6cdf99ed82e420509d060f3aca5b1067f03809f35fed71b040b90cfe",
+    "size": 245
+  },
+  {
+    "path": "REGRESSION_TESTS/STRESS_RC7/T14_HIGH_CORRELATION_ONLY/EXPECTED_RESIDUAL.csv",
+    "sha256": "e10b59aba33a3d4fa1e195a904328a63d12ef76eaada766f008ab3383e6659a1",
+    "size": 38
+  },
+  {
+    "path": "REGRESSION_TESTS/STRESS_RC7/T14_HIGH_CORRELATION_ONLY/T14_HIGH_CORRELATION_ONLY.xlsx",
+    "sha256": "9fd6f9f3de455694909523791a9c85adfed50eb4d6a529b9941697c739f40a40",
+    "size": 74021
+  },
+  {
+    "path": "REGRESSION_TESTS/STRESS_RC7/T15_MANUAL_COMBINED_REFINEMENT/EXPECTED_CROSS.csv",
+    "sha256": "4b9f8f2c6783a76369bab9aa8be3f3fc9db3378874c0cb77504fb17baae83ce3",
+    "size": 60
+  },
+  {
+    "path": "REGRESSION_TESTS/STRESS_RC7/T15_MANUAL_COMBINED_REFINEMENT/EXPECTED_PRIMARY_MAP.csv",
+    "sha256": "448d0ec2683f50475ac8b7ee647a655b497e22214c56cb7d3e217bbdd6fcc8d8",
+    "size": 244
+  },
+  {
+    "path": "REGRESSION_TESTS/STRESS_RC7/T15_MANUAL_COMBINED_REFINEMENT/EXPECTED_RESIDUAL.csv",
+    "sha256": "ff9a2bc08657c555ce29c143a6e44ca63affdae32f51c953a44219ac2a29c197",
+    "size": 204
+  },
+  {
+    "path": "REGRESSION_TESTS/STRESS_RC7/T15_MANUAL_COMBINED_REFINEMENT/T15_MANUAL_COMBINED_REFINEMENT.xlsx",
+    "sha256": "a817b66d5311e2a970b41b3cd8cbc05c1894461c2dfabd2f7beaa728d9cc0e6d",
+    "size": 69018
+  },
+  {
+    "path": "REGRESSION_TESTS/STRESS_RC7/T16_MISSINGNESS_AND_SKEW/EXPECTED_CROSS.csv",
+    "sha256": "b439b40aecba2a77bf59a5953592b311b09d5d1534542ca39e0eb753a97d894b",
+    "size": 38
+  },
+  {
+    "path": "REGRESSION_TESTS/STRESS_RC7/T16_MISSINGNESS_AND_SKEW/EXPECTED_PRIMARY_MAP.csv",
+    "sha256": "1502953b6cdf99ed82e420509d060f3aca5b1067f03809f35fed71b040b90cfe",
+    "size": 245
+  },
+  {
+    "path": "REGRESSION_TESTS/STRESS_RC7/T16_MISSINGNESS_AND_SKEW/EXPECTED_RESIDUAL.csv",
+    "sha256": "e10b59aba33a3d4fa1e195a904328a63d12ef76eaada766f008ab3383e6659a1",
+    "size": 38
+  },
+  {
+    "path": "REGRESSION_TESTS/STRESS_RC7/T16_MISSINGNESS_AND_SKEW/T16_MISSINGNESS_AND_SKEW.xlsx",
+    "sha256": "d9c8f0d59bb51eb8751978a70ae7f080d033e37bd2508565ef7c15c2d8fa4a8d",
+    "size": 52083
+  },
+  {
+    "path": "REGRESSION_TESTS/STRESS_RC7/T17_SMALL_SAMPLE/EXPECTED_CROSS.csv",
+    "sha256": "b439b40aecba2a77bf59a5953592b311b09d5d1534542ca39e0eb753a97d894b",
+    "size": 38
+  },
+  {
+    "path": "REGRESSION_TESTS/STRESS_RC7/T17_SMALL_SAMPLE/EXPECTED_PRIMARY_MAP.csv",
+    "sha256": "1502953b6cdf99ed82e420509d060f3aca5b1067f03809f35fed71b040b90cfe",
+    "size": 245
+  },
+  {
+    "path": "REGRESSION_TESTS/STRESS_RC7/T17_SMALL_SAMPLE/EXPECTED_RESIDUAL.csv",
+    "sha256": "e10b59aba33a3d4fa1e195a904328a63d12ef76eaada766f008ab3383e6659a1",
+    "size": 38
+  },
+  {
+    "path": "REGRESSION_TESTS/STRESS_RC7/T17_SMALL_SAMPLE/T17_SMALL_SAMPLE.xlsx",
+    "sha256": "3084f0c2aadce6192ba2bfcd4f5cdba3756cba50cf87b39c2ba5b608d4f97fab",
+    "size": 22183
+  },
+  {
+    "path": "REGRESSION_TESTS/STRESS_RC7/T18_CONSTANT_ITEM/EXPECTED_CROSS.csv",
+    "sha256": "b439b40aecba2a77bf59a5953592b311b09d5d1534542ca39e0eb753a97d894b",
+    "size": 38
+  },
+  {
+    "path": "REGRESSION_TESTS/STRESS_RC7/T18_CONSTANT_ITEM/EXPECTED_PRIMARY_MAP.csv",
+    "sha256": "1502953b6cdf99ed82e420509d060f3aca5b1067f03809f35fed71b040b90cfe",
+    "size": 245
+  },
+  {
+    "path": "REGRESSION_TESTS/STRESS_RC7/T18_CONSTANT_ITEM/EXPECTED_RESIDUAL.csv",
+    "sha256": "e10b59aba33a3d4fa1e195a904328a63d12ef76eaada766f008ab3383e6659a1",
+    "size": 38
+  },
+  {
+    "path": "REGRESSION_TESTS/STRESS_RC7/T18_CONSTANT_ITEM/T18_CONSTANT_ITEM.xlsx",
+    "sha256": "1aae2de50005aa67fbc7664b11fabb88d73d0297ca36c3770411fc6d1200207c",
+    "size": 40939
+  },
+  {
+    "path": "REGRESSION_TESTS/STRESS_RC7/T19_ALL_MISSING_ITEM/EXPECTED_CROSS.csv",
+    "sha256": "b439b40aecba2a77bf59a5953592b311b09d5d1534542ca39e0eb753a97d894b",
+    "size": 38
+  },
+  {
+    "path": "REGRESSION_TESTS/STRESS_RC7/T19_ALL_MISSING_ITEM/EXPECTED_PRIMARY_MAP.csv",
+    "sha256": "1502953b6cdf99ed82e420509d060f3aca5b1067f03809f35fed71b040b90cfe",
+    "size": 245
+  },
+  {
+    "path": "REGRESSION_TESTS/STRESS_RC7/T19_ALL_MISSING_ITEM/EXPECTED_RESIDUAL.csv",
+    "sha256": "e10b59aba33a3d4fa1e195a904328a63d12ef76eaada766f008ab3383e6659a1",
+    "size": 38
+  },
+  {
+    "path": "REGRESSION_TESTS/STRESS_RC7/T19_ALL_MISSING_ITEM/T19_ALL_MISSING_ITEM.xlsx",
+    "sha256": "bc4b1a3cccfc960dcf8f2131c453a1a9e03f420454ecd99296f25297fc0a7bd9",
+    "size": 40108
+  },
+  {
+    "path": "REGRESSION_TESTS/STRESS_RC7/T20_DUPLICATE_RESPONSES/EXPECTED_CROSS.csv",
+    "sha256": "b439b40aecba2a77bf59a5953592b311b09d5d1534542ca39e0eb753a97d894b",
+    "size": 38
+  },
+  {
+    "path": "REGRESSION_TESTS/STRESS_RC7/T20_DUPLICATE_RESPONSES/EXPECTED_PRIMARY_MAP.csv",
+    "sha256": "1502953b6cdf99ed82e420509d060f3aca5b1067f03809f35fed71b040b90cfe",
+    "size": 245
+  },
+  {
+    "path": "REGRESSION_TESTS/STRESS_RC7/T20_DUPLICATE_RESPONSES/EXPECTED_RESIDUAL.csv",
+    "sha256": "e10b59aba33a3d4fa1e195a904328a63d12ef76eaada766f008ab3383e6659a1",
+    "size": 38
+  },
+  {
+    "path": "REGRESSION_TESTS/STRESS_RC7/T20_DUPLICATE_RESPONSES/T20_DUPLICATE_RESPONSES.xlsx",
+    "sha256": "58c01a6f673d34b1ca57d49ad82af22f35db3b89db4249c5fffb151af4f05060",
+    "size": 46558
+  },
+  {
+    "path": "REGRESSION_TESTS/STRESS_RC7/T21_REVERSE_CODING/EXPECTED_CROSS.csv",
+    "sha256": "b439b40aecba2a77bf59a5953592b311b09d5d1534542ca39e0eb753a97d894b",
+    "size": 38
+  },
+  {
+    "path": "REGRESSION_TESTS/STRESS_RC7/T21_REVERSE_CODING/EXPECTED_PRIMARY_MAP.csv",
+    "sha256": "1502953b6cdf99ed82e420509d060f3aca5b1067f03809f35fed71b040b90cfe",
+    "size": 245
+  },
+  {
+    "path": "REGRESSION_TESTS/STRESS_RC7/T21_REVERSE_CODING/EXPECTED_RESIDUAL.csv",
+    "sha256": "e10b59aba33a3d4fa1e195a904328a63d12ef76eaada766f008ab3383e6659a1",
+    "size": 38
+  },
+  {
+    "path": "REGRESSION_TESTS/STRESS_RC7/T21_REVERSE_CODING/T21_REVERSE_CODING.xlsx",
+    "sha256": "92317d737d48dba4d1646f355654d38a9889d4d8b5c21c6d7666805d91466097",
+    "size": 69253
+  },
+  {
+    "path": "REGRESSION_TESTS/STRESS_RC7/T22_EXCLUDED_CROSSLOAD_GUARD/EXPECTED_CROSS.csv",
+    "sha256": "9591fe6765879c7fc6ac4cc8526b0f7a1aebeea20d5dd8fa0aef04dadea6e9ab",
+    "size": 49
+  },
+  {
+    "path": "REGRESSION_TESTS/STRESS_RC7/T22_EXCLUDED_CROSSLOAD_GUARD/EXPECTED_PRIMARY_MAP.csv",
+    "sha256": "ca6a7d2684ae05f89d7635c242050bbbf3ccfb2eda606eb290f3acdbad7d1c0e",
+    "size": 244
+  },
+  {
+    "path": "REGRESSION_TESTS/STRESS_RC7/T22_EXCLUDED_CROSSLOAD_GUARD/EXPECTED_RESIDUAL.csv",
+    "sha256": "e10b59aba33a3d4fa1e195a904328a63d12ef76eaada766f008ab3383e6659a1",
+    "size": 38
+  },
+  {
+    "path": "REGRESSION_TESTS/STRESS_RC7/T22_EXCLUDED_CROSSLOAD_GUARD/T22_EXCLUDED_CROSSLOAD_GUARD.xlsx",
+    "sha256": "0d6e4026999e85d5d635ad9d2f4cd3e6c149c64255ba7caff89a46c3858ec7ef",
+    "size": 35455
+  },
+  {
+    "path": "REGRESSION_TESTS/STRESS_RC7/T23_DUPLICATE_CROSSLOAD_GUARD/EXPECTED_CROSS.csv",
+    "sha256": "7ebc0081c78d656fb23109b764f846c315b5d9c0f8f37eec30efdacad9a111d3",
+    "size": 60
+  },
+  {
+    "path": "REGRESSION_TESTS/STRESS_RC7/T23_DUPLICATE_CROSSLOAD_GUARD/EXPECTED_PRIMARY_MAP.csv",
+    "sha256": "1502953b6cdf99ed82e420509d060f3aca5b1067f03809f35fed71b040b90cfe",
+    "size": 245
+  },
+  {
+    "path": "REGRESSION_TESTS/STRESS_RC7/T23_DUPLICATE_CROSSLOAD_GUARD/EXPECTED_RESIDUAL.csv",
+    "sha256": "e10b59aba33a3d4fa1e195a904328a63d12ef76eaada766f008ab3383e6659a1",
+    "size": 38
+  },
+  {
+    "path": "REGRESSION_TESTS/STRESS_RC7/T23_DUPLICATE_CROSSLOAD_GUARD/T23_DUPLICATE_CROSSLOAD_GUARD.xlsx",
+    "sha256": "e2a4c6fea9337e1cc4ef30e84ed4bb670af0c4ab3be1c0c6133fc6613eaad82d",
+    "size": 35418
+  },
+  {
+    "path": "REGRESSION_TESTS/STRESS_RC7/T24_SAME_FACTOR_CROSSLOAD_GUARD/EXPECTED_CROSS.csv",
+    "sha256": "187471efeb0f4b8064e68ed8055d590c9bbfa222e1fb4d2f3505c59d43c42e20",
+    "size": 49
+  },
+  {
+    "path": "REGRESSION_TESTS/STRESS_RC7/T24_SAME_FACTOR_CROSSLOAD_GUARD/EXPECTED_PRIMARY_MAP.csv",
+    "sha256": "1502953b6cdf99ed82e420509d060f3aca5b1067f03809f35fed71b040b90cfe",
+    "size": 245
+  },
+  {
+    "path": "REGRESSION_TESTS/STRESS_RC7/T24_SAME_FACTOR_CROSSLOAD_GUARD/EXPECTED_RESIDUAL.csv",
+    "sha256": "e10b59aba33a3d4fa1e195a904328a63d12ef76eaada766f008ab3383e6659a1",
+    "size": 38
+  },
+  {
+    "path": "REGRESSION_TESTS/STRESS_RC7/T24_SAME_FACTOR_CROSSLOAD_GUARD/T24_SAME_FACTOR_CROSSLOAD_GUARD.xlsx",
+    "sha256": "f920a950772fe17562b61fbfdbf8e6b00662f1530d5dea195c6d47e2743d167c",
+    "size": 35407
+  },
+  {
+    "path": "REGRESSION_TESTS/STRESS_RC7/T25_ONE_INDICATOR_GUARD/EXPECTED_CROSS.csv",
+    "sha256": "b439b40aecba2a77bf59a5953592b311b09d5d1534542ca39e0eb753a97d894b",
+    "size": 38
+  },
+  {
+    "path": "REGRESSION_TESTS/STRESS_RC7/T25_ONE_INDICATOR_GUARD/EXPECTED_PRIMARY_MAP.csv",
+    "sha256": "6e7f8c3855b7fccd450e123c3e6333746e2377332bcf7d0fcfde45ecce94f49c",
+    "size": 240
+  },
+  {
+    "path": "REGRESSION_TESTS/STRESS_RC7/T25_ONE_INDICATOR_GUARD/EXPECTED_RESIDUAL.csv",
+    "sha256": "e10b59aba33a3d4fa1e195a904328a63d12ef76eaada766f008ab3383e6659a1",
+    "size": 38
+  },
+  {
+    "path": "REGRESSION_TESTS/STRESS_RC7/T25_ONE_INDICATOR_GUARD/T25_ONE_INDICATOR_GUARD.xlsx",
+    "sha256": "7f48aa300598058e26f2b0e7d3c517e81dfcb734da1c80c0eef094cba8d0f7be",
+    "size": 35424
+  },
+  {
+    "path": "REGRESSION_TESTS/STRESS_RC7/T26_UNKNOWN_RESIDUAL_GUARD/EXPECTED_CROSS.csv",
+    "sha256": "b439b40aecba2a77bf59a5953592b311b09d5d1534542ca39e0eb753a97d894b",
+    "size": 38
+  },
+  {
+    "path": "REGRESSION_TESTS/STRESS_RC7/T26_UNKNOWN_RESIDUAL_GUARD/EXPECTED_PRIMARY_MAP.csv",
+    "sha256": "1502953b6cdf99ed82e420509d060f3aca5b1067f03809f35fed71b040b90cfe",
+    "size": 245
+  },
+  {
+    "path": "REGRESSION_TESTS/STRESS_RC7/T26_UNKNOWN_RESIDUAL_GUARD/EXPECTED_RESIDUAL.csv",
+    "sha256": "3c6e9a6971c3788636e757d5d65bb09647b9f39adb6db13bceea46da03f75f9f",
+    "size": 82
+  },
+  {
+    "path": "REGRESSION_TESTS/STRESS_RC7/T26_UNKNOWN_RESIDUAL_GUARD/T26_UNKNOWN_RESIDUAL_GUARD.xlsx",
+    "sha256": "77eb98f4bc9330d5327c551791b3119b6a05eea32681fab1690beb575b22e5ec",
+    "size": 35431
+  },
+  {
+    "path": "REGRESSION_TESTS/STRESS_RC7/T27_TWO_INDICATOR_FACTOR/EXPECTED_CROSS.csv",
+    "sha256": "b439b40aecba2a77bf59a5953592b311b09d5d1534542ca39e0eb753a97d894b",
+    "size": 38
+  },
+  {
+    "path": "REGRESSION_TESTS/STRESS_RC7/T27_TWO_INDICATOR_FACTOR/EXPECTED_PRIMARY_MAP.csv",
+    "sha256": "eb827ae5491db8ac3622f3efbb0bbb89d87e65c04af8fb826492eb2da35df78d",
+    "size": 241
+  },
+  {
+    "path": "REGRESSION_TESTS/STRESS_RC7/T27_TWO_INDICATOR_FACTOR/EXPECTED_RESIDUAL.csv",
+    "sha256": "e10b59aba33a3d4fa1e195a904328a63d12ef76eaada766f008ab3383e6659a1",
+    "size": 38
+  },
+  {
+    "path": "REGRESSION_TESTS/STRESS_RC7/T27_TWO_INDICATOR_FACTOR/T27_TWO_INDICATOR_FACTOR.xlsx",
+    "sha256": "9f2cc3bc127cf0e78f3a7152ebc3391a755769fe21bd8d75c155c6fdadaaa5e5",
+    "size": 46636
+  },
+  {
+    "path": "REGRESSION_TESTS/STRESS_RC7/T28_MIXED_NEW/EXPECTED_CROSS.csv",
+    "sha256": "b439b40aecba2a77bf59a5953592b311b09d5d1534542ca39e0eb753a97d894b",
+    "size": 38
+  },
+  {
+    "path": "REGRESSION_TESTS/STRESS_RC7/T28_MIXED_NEW/EXPECTED_PRIMARY_MAP.csv",
+    "sha256": "1502953b6cdf99ed82e420509d060f3aca5b1067f03809f35fed71b040b90cfe",
+    "size": 245
+  },
+  {
+    "path": "REGRESSION_TESTS/STRESS_RC7/T28_MIXED_NEW/EXPECTED_RESIDUAL.csv",
+    "sha256": "e10b59aba33a3d4fa1e195a904328a63d12ef76eaada766f008ab3383e6659a1",
+    "size": 38
+  },
+  {
+    "path": "REGRESSION_TESTS/STRESS_RC7/T28_MIXED_NEW/T28_MIXED_NEW.xlsx",
+    "sha256": "ff15f2f5242e500e7993ab24936e8afdce60cd026becab689442a66a4ce45135",
+    "size": 74523
+  },
+  {
+    "path": "REGRESSION_TESTS/STRESS_RC7/T29_CLEAN_AFTER_BLOCKED/EXPECTED_CROSS.csv",
+    "sha256": "b439b40aecba2a77bf59a5953592b311b09d5d1534542ca39e0eb753a97d894b",
+    "size": 38
+  },
+  {
+    "path": "REGRESSION_TESTS/STRESS_RC7/T29_CLEAN_AFTER_BLOCKED/EXPECTED_PRIMARY_MAP.csv",
+    "sha256": "1502953b6cdf99ed82e420509d060f3aca5b1067f03809f35fed71b040b90cfe",
+    "size": 245
+  },
+  {
+    "path": "REGRESSION_TESTS/STRESS_RC7/T29_CLEAN_AFTER_BLOCKED/EXPECTED_RESIDUAL.csv",
+    "sha256": "e10b59aba33a3d4fa1e195a904328a63d12ef76eaada766f008ab3383e6659a1",
+    "size": 38
+  },
+  {
+    "path": "REGRESSION_TESTS/STRESS_RC7/T29_CLEAN_AFTER_BLOCKED/T29_CLEAN_AFTER_BLOCKED.xlsx",
+    "sha256": "5b819cb470d4f72aa4ecc01bae4b036baef363cf0f840d3f47fe076431874b26",
+    "size": 45534
+  },
+  {
+    "path": "REGRESSION_TESTS/T01_NEW_CORE/T01_NEW_CORE.xlsx",
+    "sha256": "227940d3a0fc935451f55350663fb04fc7db93cce51122903fba00d2d9d11a87",
+    "size": 297245
+  },
+  {
+    "path": "REGRESSION_TESTS/T02_ADAPTATION_CORE/T02_ADAPTATION_CORE.xlsx",
+    "sha256": "7e4c71e276f6cdebeef499471f456efc4df7fea1485c180868c86d6b6cddd99d",
+    "size": 297301
+  },
+  {
+    "path": "REGRESSION_TESTS/T03_REVISED_POST_HOC_INTEGRATION/T03_REVISED_POST_HOC_INTEGRATION.xlsx",
+    "sha256": "17e35b79e9943668f4edc6bcfc8435dd8546b2889b66d7c93ea055b65469c91e",
+    "size": 322784
+  },
+  {
+    "path": "REGRESSION_TESTS/T04_FULL_ADAPTATION/T04_FULL_ADAPTATION.xlsx",
+    "sha256": "5ea4e4d93f83fc9b8e823c7cd38823ce65288bbf756c0954666fd5a2445378a8",
+    "size": 343823
+  },
+  {
+    "path": "REGRESSION_TESTS/T05_GUARD_DUPLICATE_RESIDUAL/T05_GUARD_DUPLICATE_RESIDUAL.xlsx",
+    "sha256": "a9d227ea75f628e44481a6ef552573a160a7806b21386dfce5ddde15b9893f03",
+    "size": 290295
+  },
+  {
+    "path": "REGRESSION_TESTS/T06_GUARD_REVISED_FACTOR/T06_GUARD_REVISED_FACTOR.xlsx",
+    "sha256": "025ac0cee2ec194ce2bdbcfb49c46bcc611544c2458fa6b0fcf38864ac948e95",
+    "size": 290278
+  },
+  {
+    "path": "REGRESSION_TESTS/T07_ADAPTATION_DIAGNOSTIC_CROSSLOAD/T07_ADAPTATION_DIAGNOSTIC_CROSSLOAD.xlsx",
+    "sha256": "8b196da4ffd9ffdfe89136cf316c67261fd5d50dcf7f21abb9cea395c071ab22",
+    "size": 385840
+  },
+  {
+    "path": "REGRESSION_TESTS/T08_ADAPTATION_DIAGNOSTIC_REASSIGN/T08_ADAPTATION_DIAGNOSTIC_REASSIGN.xlsx",
+    "sha256": "b313bce23212571236eb427e7c1b06b2b14a4d17d10df7c2858c0949dd7dff56",
+    "size": 387407
+  },
+  {
+    "path": "REGRESSION_TESTS/T09_REVISED_POST_HOC_CROSSLOAD/T09_REVISED_POST_HOC_CROSSLOAD.xlsx",
+    "sha256": "04b21ff204979f51c52216657fca329111e6ccb82a8de218fdb5f5cdb67a4d4a",
+    "size": 386131
+  },
+  {
+    "path": "RELEASE_MANIFEST_SHA256.txt",
+    "sha256": "82cc292e2d7f066e29e10659fff7b42930abf1f74738122216d3433ae50b6e1a",
+    "size": 27196
+  },
+  {
+    "path": "RELEASE_NOTES_v1.13.0.txt",
+    "sha256": "c65cd7eea556f59d918de71a2d901301508e1d9043408a4e55a71841b7c89e35",
+    "size": 1861
+  },
+  {
+    "path": "RELEASE_NOTES_v1.14.0-rc2.txt",
+    "sha256": "89a3300e3a816162ad1f5b913fac6695ab046d96156871c252e42244bb2a51eb",
+    "size": 951
+  },
+  {
+    "path": "RELEASE_NOTES_v1.14.0-rc3.txt",
+    "sha256": "b3fcea7e8d4eb3862f0675ebfe403b48a8fa35690a4c52bb217d58aa387e5e2c",
+    "size": 1575
+  },
+  {
+    "path": "RELEASE_NOTES_v1.14.0-rc4.txt",
+    "sha256": "c423dd45c5f2e308a9e8fe9f0e23f157e0e4e27efa6bf3b1f4b6ac62a411cba1",
+    "size": 3744
+  },
+  {
+    "path": "RELEASE_NOTES_v1.14.0-rc5.txt",
+    "sha256": "a8da163df9f85e3b1f1c669470a8c471c29149cd54b501d0783d8b70881d9fd5",
+    "size": 3174
+  },
+  {
+    "path": "RELEASE_NOTES_v1.14.0-rc6.txt",
+    "sha256": "69aa93b974830ac18b65add84c9306c91fb8d5b7dc73c4376f549129b40a121d",
+    "size": 2156
+  },
+  {
+    "path": "RELEASE_NOTES_v1.14.0-rc7.txt",
+    "sha256": "62de857f86a201397d6a79ba166bd3b5aa3d7ffac92478bf4b891305bfdfaaa1",
+    "size": 2959
+  },
+  {
+    "path": "RELEASE_NOTES_v1.14.0-rc8.txt",
+    "sha256": "81bc378f4da2a75b14528b2fddd307edc03336d1d010ee6a0d020ad3653f94c0",
+    "size": 1809
+  },
+  {
+    "path": "RELEASE_NOTES_v1.14.0.txt",
+    "sha256": "cac1108601313f0c0b35e20bb5d9679af9a535511368593b1596ba18772fa0f2",
+    "size": 2522
+  },
+  {
+    "path": "RELEASE_NOTES_v1.14.1-rc1.txt",
+    "sha256": "84143df14fed8f47819e69d41c96a071c1a0eb2f24efa161a5d158a25f455aea",
+    "size": 1695
+  },
+  {
+    "path": "RELEASE_NOTES_v1.14.1-rc2.txt",
+    "sha256": "5766ede59281848741ca381b35cea03eb1f622c332a2c1ea4a829cfe32beba3d",
+    "size": 721
+  },
+  {
+    "path": "RELEASE_NOTES_v1.14.1-rc3.txt",
+    "sha256": "59ea8516ad83a35b412b8ee69febcd1e5155b3031425143f37c26687a42bca6d",
+    "size": 869
+  },
+  {
+    "path": "RELEASE_NOTES_v1.14.1-rc4.txt",
+    "sha256": "6cc257aa5c5d63875a4a734d1ed9f2f5cd1e3e0ce2b93a4df7d4ff83a951425d",
+    "size": 781
+  },
+  {
+    "path": "RELEASE_NOTES_v1.14.1-rc5.txt",
+    "sha256": "a3d02ce4e0db786d47aa30444afbc1be9621b4f452bb186ca1dee0ada561453d",
+    "size": 691
+  },
+  {
+    "path": "RELEASE_NOTES_v1.14.1-rc6.txt",
+    "sha256": "437dae89c3f824af1d13485c9a2bdc032e850ba8537674adf7e94f62a038d1ac",
+    "size": 1006
+  },
+  {
+    "path": "RELEASE_NOTES_v1.14.1.txt",
+    "sha256": "cf0a1f08f9acc0735563c436b0b76d91901e7118e6d7510e14386a0eb3d8fcf1",
+    "size": 1351
+  },
+  {
+    "path": "RELEASE_QA_SUMMARY.txt",
+    "sha256": "c0252ee81266dc600f667632cc503c5c6d13bbf05a8392daea92f7309a79d982",
+    "size": 1568
+  },
+  {
+    "path": "RUN_REGRESSION_SUITE.R",
+    "sha256": "f33117db425fcf3d7317fa43ff16311d5e160b0bc2b7444fedcbd5a8c6b34c31",
+    "size": 23033
+  },
+  {
+    "path": "RUN_STRESS_REGRESSION_SUITE.R",
+    "sha256": "7fc80a00156bdaeb231dd864d2447d88c46e4ed76dbc482ad91a5fe0c9d7b512",
+    "size": 14978
+  },
+  {
+    "path": "RUN_V1141_FULL_ACCEPTANCE.R",
+    "sha256": "3e8e9f2f7f9d26429a67da00da6b30729eadade3d3bf7edf4b36b322915d64e9",
+    "size": 5654
+  },
+  {
+    "path": "RUN_V1141_FULL_REGRESSION.bat",
+    "sha256": "997aa23d7a556edb34d07aef59ea9d379ca587e5bfc444a0b2a57ecf9588eccb",
+    "size": 2074
+  },
+  {
+    "path": "RUN_V1141_HIGH_FACTOR_GATE.R",
+    "sha256": "04026935b0a7552e070c22ce8fa5e6b83e3d5e39be657b22f049d300c6681901",
+    "size": 3465
+  },
+  {
+    "path": "RUN_V1141_HIGH_FACTOR_GATE.bat",
+    "sha256": "bfc93dd8fe45548f937957c69925376634e7d464a6ee269571a480d827037c3c",
+    "size": 1568
+  },
+  {
+    "path": "START_HERE_RU.txt",
+    "sha256": "b716e2c3dbd6f141fa9b14fcc552e417e2c2823311b6aa63d5845c8e7f9e26df",
+    "size": 880
+  },
+  {
+    "path": "START_HERE_v1.14.1-rc1.txt",
+    "sha256": "3652c6908a57bb7d99bc1d27ea2a631f8141d432f3d6b147e54c2f2ff6a253ce",
+    "size": 479
+  },
+  {
+    "path": "START_HERE_v1.14.1-rc2.txt",
+    "sha256": "05a13f560e4069fc7ea1eaf96b87105e5cc908cd1987cfa1fe4704cc359fd20c",
+    "size": 408
+  },
+  {
+    "path": "START_HERE_v1.14.1-rc3.txt",
+    "sha256": "80cf5651599f24fe546f8c6ee4ab25511f13e9b706ba886ca470cea49ac839b4",
+    "size": 466
+  },
+  {
+    "path": "START_QVal.R",
+    "sha256": "3d3476c0dea342706fdf8b9c1b5c4da77e3694fe6e23109f7823b28a322acce9",
+    "size": 1452
+  },
+  {
+    "path": "V1.14_RELEASE_ACCEPTANCE.txt",
+    "sha256": "ec55559c48016ab394f7d94c255ae41fe2761769f7f8f3bdcfea551da762856a",
+    "size": 479
+  },
+  {
+    "path": "V1.14_VALIDATION_CHECKLIST.txt",
+    "sha256": "62ddaad5d9bde454ffbeb277d831ea91724e8bc0793b2fda159df5ca04aeaff1",
+    "size": 1297
+  },
+  {
+    "path": "V1141_RC1_STATIC_AUDIT.json",
+    "sha256": "687c4011a7f7764010a7f1194b406c2fd3fb1b1ea1c5c602851040f369b4c43e",
+    "size": 380
+  },
+  {
+    "path": "V1141_RC2_SHA256.json",
+    "sha256": "bacaa5905b3fa72cc39aa38ed0a81a05f265c17d97e988eb4fe31c80ba18155e",
+    "size": 39556
+  },
+  {
+    "path": "V1141_RC3_SHA256.json",
+    "sha256": "77c48c9d3f545bb01dcd9de1797178ceaba8ed4505f550293337bf64b6af5b1c",
+    "size": 40003
+  },
+  {
+    "path": "V1141_RC5_SHA256.json",
+    "sha256": "f7f1c1c51261a2b55df42cd9509e90ede398e03d13ff86ee9e5dbefe01079876",
+    "size": 40756
+  },
+  {
+    "path": "V1141_RC5_STATIC_AUDIT.json",
+    "sha256": "7508dee0109c2b10b81f83bce6b358a4eabffbf3c6e0fa4046f924b90653929c",
+    "size": 181
+  },
+  {
+    "path": "V1141_RC6_SHA256.json",
+    "sha256": "d30b1ca055a0dd782f6ef42ea2f006284c1d088cd09d5843ec7df77c3cce48e4",
+    "size": 41356
+  },
+  {
+    "path": "V1141_RC6_STATIC_AUDIT.json",
+    "sha256": "573effad209027b12777a21bece5f473707011a2adc0e3c11eb9ea4d3cc3d6a8",
+    "size": 522
+  },
+  {
+    "path": "VERSION.txt",
+    "sha256": "0ccd4990d8e0fa4731ff613065a24fe917f2dcfbb1ed921e8269ade695077115",
+    "size": 7
+  },
+  {
+    "path": "_DEVELOPMENT_ARCHIVE/DEVELOPMENT_DECISION_v1.12.1-dev01.txt",
+    "sha256": "e3b8f6192eb967a4f777424f825a66e587c4de879955f3fd8c6f6b9a45e7e3cd",
+    "size": 1365
+  },
+  {
+    "path": "_DEVELOPMENT_ARCHIVE/DEVELOPMENT_DECISION_v1.12.1-dev02.txt",
+    "sha256": "5338d71c68551b8320446f3fec06aebfbd808ccd5df3a35b4afd5525befe6245",
+    "size": 274
+  },
+  {
+    "path": "_DEVELOPMENT_ARCHIVE/DEVELOPMENT_DECISION_v1.12.1-dev03.txt",
+    "sha256": "3a3827ae32703e0347c55f8f2393dd1ecf430389edb164f46ac30053c140d590",
+    "size": 1813
+  },
+  {
+    "path": "_DEVELOPMENT_ARCHIVE/DEVELOPMENT_DECISION_v1.12.1-dev04.txt",
+    "sha256": "022004f60a427e626ccb52a4069f567655d54911f2a9858955a59a6e5a705eae",
+    "size": 1084
+  },
+  {
+    "path": "_DEVELOPMENT_ARCHIVE/DEVELOPMENT_DECISION_v1.12.1-dev05.txt",
+    "sha256": "f431c7a8ce3b209d20a4579fe739a9a9885a6049fc864fb5e9f85d33414c49bf",
+    "size": 1195
+  },
+  {
+    "path": "_DEVELOPMENT_ARCHIVE/DEVELOPMENT_DECISION_v1.12.1-dev06.txt",
+    "sha256": "29781516a67353682bbe908c297a265f3e7c1cfe621536f74dd8fa65213b8cbf",
+    "size": 1380
+  },
+  {
+    "path": "_DEVELOPMENT_ARCHIVE/DEVELOPMENT_DECISION_v1.12.1-dev07.txt",
+    "sha256": "ce8d2a49b442579b995b75a751249e7e94f8885c94101047710c8175fb9c605e",
+    "size": 1665
+  },
+  {
+    "path": "_DEVELOPMENT_ARCHIVE/DEVELOPMENT_DECISION_v1.12.1-dev08.txt",
+    "sha256": "3a47df1ff0ecf2fd1343ec54154d257a286870e78b044be6372d16fa8dc5fbb0",
+    "size": 690
+  },
+  {
+    "path": "_DEVELOPMENT_ARCHIVE/DEVELOPMENT_DECISION_v1.12.1-dev09.txt",
+    "sha256": "ef751c01356d0cc1ce1a9551d4cbdc6a93a6a403370494277d40a33d3d0987bf",
+    "size": 444
+  },
+  {
+    "path": "_DEVELOPMENT_ARCHIVE/DEVELOPMENT_DECISION_v1.12.1-dev10.txt",
+    "sha256": "e524661de2c904261c95b2dea1db8d8094e3e6ef966704e545f407121e994f6a",
+    "size": 714
+  },
+  {
+    "path": "_DEVELOPMENT_ARCHIVE/DEVELOPMENT_DECISION_v1.12.1-dev11.txt",
+    "sha256": "d0441d21079372ab58272edb56a183a0bd2c2c377c2cf0e7833834315157a7f0",
+    "size": 665
+  },
+  {
+    "path": "_DEVELOPMENT_ARCHIVE/DEVELOPMENT_DECISION_v1.12.1-dev12.txt",
+    "sha256": "3ecebc765e62fd4f1602101f10e6b1c1b26ac278a9df53b1ee8d31f4ff9c4d06",
+    "size": 857
+  },
+  {
+    "path": "_DEVELOPMENT_ARCHIVE/DEVELOPMENT_DECISION_v1.12.1-dev13.txt",
+    "sha256": "175dc03d97a4ab4ebf42b617362c64a5474dafaffe7a1bcd783b91aedb668074",
+    "size": 1191
+  },
+  {
+    "path": "_DEVELOPMENT_ARCHIVE/DEVELOPMENT_DECISION_v1.12.1-dev14.txt",
+    "sha256": "1870ec64b97e3ac3ca4c81f34b861a37cceb7fb3418e8c1f9006826ddecd22d1",
+    "size": 995
+  },
+  {
+    "path": "_DEVELOPMENT_ARCHIVE/DEVELOPMENT_DECISION_v1.12.1-dev15.txt",
+    "sha256": "b8e5e8c911fd85ff41ff15092e885fe6f93fecb8fb40472ed31fdfddb01d66ec",
+    "size": 842
+  },
+  {
+    "path": "_DEVELOPMENT_ARCHIVE/DEVELOPMENT_DECISION_v1.12.1-dev16.txt",
+    "sha256": "b5e538a515e33fb47e3e11989172156688368f18797e6862cefaecdccf5ddf7e",
+    "size": 764
+  },
+  {
+    "path": "_DEVELOPMENT_ARCHIVE/DEVELOPMENT_DECISION_v1.12.1-dev17.txt",
+    "sha256": "ffd6cd3605e68ca6f86711c885871d19ac650ce5b70f1d2f281da0485fe77772",
+    "size": 1370
+  },
+  {
+    "path": "_DEVELOPMENT_ARCHIVE/DEVELOPMENT_DECISION_v1.12.1-dev18.txt",
+    "sha256": "a1c39744699aa957ef1872cd149377ff4045bb1c18b2f9cb81efe27ccddb6046",
+    "size": 625
+  },
+  {
+    "path": "_DEVELOPMENT_ARCHIVE/RELEASE_NOTES_v1.12.0.txt",
+    "sha256": "58916db444cff26edb631288b499db54f28be688fa3650274bd6b81c0b98b631",
+    "size": 2132
+  },
+  {
+    "path": "_DEVELOPMENT_ARCHIVE/RELEASE_NOTES_v1.12.1-dev01.txt",
+    "sha256": "7c53bbbab0c6d47161c70c7761ec0538c51f0fffffe246796f4d4c94b494cd10",
+    "size": 1177
+  },
+  {
+    "path": "_DEVELOPMENT_ARCHIVE/RELEASE_NOTES_v1.12.1-dev02.txt",
+    "sha256": "71e98eb67ad622b9900583243e4548c22d706d9c1e9d0a351757732b94e07db9",
+    "size": 2017
+  },
+  {
+    "path": "_DEVELOPMENT_ARCHIVE/RELEASE_NOTES_v1.12.1-dev03.txt",
+    "sha256": "2df74a308663cd944d870857a9a294de42591a909e99f8ceda66dc9ee34e975e",
+    "size": 2516
+  },
+  {
+    "path": "_DEVELOPMENT_ARCHIVE/RELEASE_NOTES_v1.12.1-dev04.txt",
+    "sha256": "efe48cf35485620956a93be78402c173931867c4bc1cd648866b45f2f6cc73e2",
+    "size": 2513
+  },
+  {
+    "path": "_DEVELOPMENT_ARCHIVE/RELEASE_NOTES_v1.12.1-dev05.txt",
+    "sha256": "89a7eadea69ecc6be06ab86aa563f192b847955934aaf1d133ae2e444e961137",
+    "size": 2097
+  },
+  {
+    "path": "_DEVELOPMENT_ARCHIVE/RELEASE_NOTES_v1.12.1-dev06.txt",
+    "sha256": "5df838c723380ecb27208118be1cf58efe0e1c6fe435e595fa5bbdac8f6d655f",
+    "size": 2479
+  },
+  {
+    "path": "_DEVELOPMENT_ARCHIVE/RELEASE_NOTES_v1.12.1-dev07.txt",
+    "sha256": "7df5ae6214d03853ad1a215aaa12297657cc7b2771252be1b7262ca625a70031",
+    "size": 2842
+  },
+  {
+    "path": "_DEVELOPMENT_ARCHIVE/RELEASE_NOTES_v1.12.1-dev08.txt",
+    "sha256": "e0256742297ae7db27db1f105ed7d0c237944208ca55fce04077e58c7c47b22f",
+    "size": 805
+  },
+  {
+    "path": "_DEVELOPMENT_ARCHIVE/RELEASE_NOTES_v1.12.1-dev09.txt",
+    "sha256": "9319f42341a8be7ca0a74a248ff64f06a0aa16e50d5ee0a7d8e33aa465e4c70f",
+    "size": 811
+  },
+  {
+    "path": "_DEVELOPMENT_ARCHIVE/RELEASE_NOTES_v1.12.1-dev10.txt",
+    "sha256": "67ec807db952ca36e5b45b6353b4c56dc3feba1d32e7665a4837614cd09df488",
+    "size": 1470
+  },
+  {
+    "path": "_DEVELOPMENT_ARCHIVE/RELEASE_NOTES_v1.12.1-dev11.txt",
+    "sha256": "6726651224d5d1788ab3fb7242af70b38a6d1edde87aee79d73155c58a3c8c64",
+    "size": 1097
+  },
+  {
+    "path": "_DEVELOPMENT_ARCHIVE/RELEASE_NOTES_v1.12.1-dev12.txt",
+    "sha256": "35676d5ca416877d075932cf28f7b8308fb04a057cc02f943589ddf39f2c1134",
+    "size": 1829
+  },
+  {
+    "path": "_DEVELOPMENT_ARCHIVE/RELEASE_NOTES_v1.12.1-dev13.txt",
+    "sha256": "963d316f4be9460c5961ad02ba357e8a5769bd25670efe38e83c4fed8a844957",
+    "size": 2326
+  },
+  {
+    "path": "_DEVELOPMENT_ARCHIVE/RELEASE_NOTES_v1.12.1-dev14.txt",
+    "sha256": "b5e2ad3c31bff0f94a53339b09c220048ebda1ab811326a1f90af9ea4f2bac3e",
+    "size": 1310
+  },
+  {
+    "path": "_DEVELOPMENT_ARCHIVE/RELEASE_NOTES_v1.12.1-dev15.txt",
+    "sha256": "b165ed84680cf35021bd037ef2e0c8dc32d20bf69f324895f5728bc3d237e3c8",
+    "size": 1929
+  },
+  {
+    "path": "_DEVELOPMENT_ARCHIVE/RELEASE_NOTES_v1.12.1-dev16.txt",
+    "sha256": "51fdbf5f873ca93a0ef698913605ce9cffd5c592ac1de2679fd332b970f0c8ea",
+    "size": 1228
+  },
+  {
+    "path": "_DEVELOPMENT_ARCHIVE/RELEASE_NOTES_v1.12.1-dev17.txt",
+    "sha256": "6afa0fe5dc3562e19811dc3fab4a6e4e1dfd8531a0b39d592cdb28dd7a4240c1",
+    "size": 2688
+  },
+  {
+    "path": "_DEVELOPMENT_ARCHIVE/RELEASE_NOTES_v1.12.1-dev18.txt",
+    "sha256": "e90e4ebb354e8dd69b94959cd2038c17bfc5a7b9b3a2c84bf04451d614d2f222",
+    "size": 1338
+  },
+  {
+    "path": "_DEVELOPMENT_ARCHIVE/RELEASE_NOTES_v1.12.1-rc3.txt",
+    "sha256": "301ed81bb1b478fa6fa325395e3a5093f42714d63e5a58608ee6e06c67eeb571",
+    "size": 535
+  },
+  {
+    "path": "_SYSTEM_DO_NOT_EDIT/R/00_packages.R",
+    "sha256": "0bf52838cb1a8349dfb843253f14895be8cb226e74682d8ea297484d226b6832",
+    "size": 1622
+  },
+  {
+    "path": "_SYSTEM_DO_NOT_EDIT/R/01_utils.R",
+    "sha256": "37eafdcfe7ec18719b65b58d273ead3045467ee9ea4efb05fbfef736365e8af8",
+    "size": 20096
+  },
+  {
+    "path": "_SYSTEM_DO_NOT_EDIT/R/02_import.R",
+    "sha256": "edd2a3c871a52a45065cabf9680da04691bd1d2dc066165473e928a808afe6fe",
+    "size": 9544
+  },
+  {
+    "path": "_SYSTEM_DO_NOT_EDIT/R/03_validate_setup.R",
+    "sha256": "ff5d1fb87ba7ac2a3a40901422e767491b8bf9241da6a36fc171ebf862e08f8d",
+    "size": 4398
+  },
+  {
+    "path": "_SYSTEM_DO_NOT_EDIT/R/04_validate_items.R",
+    "sha256": "7c6b46efda60388c3bb1ff14528497e2984c6be8ebea8184fdb18427fdb471b1",
+    "size": 11753
+  },
+  {
+    "path": "_SYSTEM_DO_NOT_EDIT/R/05_validate_main_data.R",
+    "sha256": "db914050c33695a500b8a67d87d74b48bf02eed5f879aa0411edbdf4e0e9a89c",
+    "size": 29225
+  },
+  {
+    "path": "_SYSTEM_DO_NOT_EDIT/R/06C_cognitive_pretest.R",
+    "sha256": "26345fc8a1519cf315cb9e156dd342d225ceb7ef0caffd4728c5e736b2bd46c3",
+    "size": 5782
+  },
+  {
+    "path": "_SYSTEM_DO_NOT_EDIT/R/06D_cognitive_pretest_report.R",
+    "sha256": "da73e796abfe40a6d87b9c88c9a2cd3ebff35a1729e93bcf2d6f713c55a94a0d",
+    "size": 3268
+  },
+  {
+    "path": "_SYSTEM_DO_NOT_EDIT/R/06_validate_optional.R",
+    "sha256": "08b5eb8eb77017d9654ec39a2c266bfa188625a1f0f09acc04e6312c038df20a",
+    "size": 5966
+  },
+  {
+    "path": "_SYSTEM_DO_NOT_EDIT/R/07_report.R",
+    "sha256": "986c46a61f04f818c6cb9cc3c3f5334e6b17bff1edcbbc758aafb1ae02a46357",
+    "size": 5994
+  },
+  {
+    "path": "_SYSTEM_DO_NOT_EDIT/R/08_data_quality.R",
+    "sha256": "b6744f7abf47a0182a5ec30b20401a7cf19b9a0e98189cc14f94b7554cce0b10",
+    "size": 19249
+  },
+  {
+    "path": "_SYSTEM_DO_NOT_EDIT/R/09_data_quality_report.R",
+    "sha256": "477d90c6229d0f8c78d50ec9ab2c5bf0cf01afab5b3c75afefcc8d7d15cc4c0d",
+    "size": 21493
+  },
+  {
+    "path": "_SYSTEM_DO_NOT_EDIT/R/10_item_analysis.R",
+    "sha256": "223af030d84ee05d25d37299cd76aca5e1710c73a6383baa37b7ae59fc1297a6",
+    "size": 21870
+  },
+  {
+    "path": "_SYSTEM_DO_NOT_EDIT/R/11_item_analysis_report.R",
+    "sha256": "8a9a32146dd37044ddc4bccb2c6763d95b229264c4382bfe8e0698148e862f5d",
+    "size": 13970
+  },
+  {
+    "path": "_SYSTEM_DO_NOT_EDIT/R/12_factorability.R",
+    "sha256": "629bad5d21e19a5ac68b2db655dd9c6ebcbb76b3af90eba66b88b36df1c4854f",
+    "size": 27306
+  },
+  {
+    "path": "_SYSTEM_DO_NOT_EDIT/R/13_factorability_report.R",
+    "sha256": "f0178020238d37b04b246c455740ff9ef1704fafd13e80899e763d39401ac3cb",
+    "size": 12083
+  },
+  {
+    "path": "_SYSTEM_DO_NOT_EDIT/R/14_efa.R",
+    "sha256": "536567847987d0be296660ecb2b40bb73d683e345eda5ab07215d5e7e652f227",
+    "size": 22444
+  },
+  {
+    "path": "_SYSTEM_DO_NOT_EDIT/R/15_efa_report.R",
+    "sha256": "e82e1296ab9ed5126dabfd65a08a017516a284980297cc87297178f43a3f47af",
+    "size": 15305
+  },
+  {
+    "path": "_SYSTEM_DO_NOT_EDIT/R/16_item_reduction_refined_efa.R",
+    "sha256": "bc59260f8c5f51aa079791f7720628d75bda885713fd4d80a73d2bdbfc5552a4",
+    "size": 25908
+  },
+  {
+    "path": "_SYSTEM_DO_NOT_EDIT/R/17_item_reduction_refined_efa_report.R",
+    "sha256": "a7d7cb74d671e522c618bca4dc08acf23ea5dbd6c96ed6339d172893bd46140c",
+    "size": 15827
+  },
+  {
+    "path": "_SYSTEM_DO_NOT_EDIT/R/18A_adaptation_diagnostic.R",
+    "sha256": "35921df48f74dde8e9e388730818a4920f247d6796adfd4f2f768a307481dfbe",
+    "size": 24509
+  },
+  {
+    "path": "_SYSTEM_DO_NOT_EDIT/R/18B_adaptation_redevelopment.R",
+    "sha256": "9e1e7a42c8d2e0438f771cb096139ad8cccce925e863343cffd6d01e7326123f",
+    "size": 3473
+  },
+  {
+    "path": "_SYSTEM_DO_NOT_EDIT/R/18C_esem.R",
+    "sha256": "a984c04c9aa6cdfc18876d5c8cc4e5eeb6eaf7306f588299be0873a9f911b0d2",
+    "size": 25597
+  },
+  {
+    "path": "_SYSTEM_DO_NOT_EDIT/R/18D_revised_posthoc.R",
+    "sha256": "a4f7e453021edea86ba55821ce0ce42c82d73fff4283762698a4e6d517ba3aad",
+    "size": 28236
+  },
+  {
+    "path": "_SYSTEM_DO_NOT_EDIT/R/18E_residual_structure_audit.R",
+    "sha256": "e15a73a3dd971a23321ae1e452cb41ffe5fea38d601ea8c29e027ac63578567f",
+    "size": 8888
+  },
+  {
+    "path": "_SYSTEM_DO_NOT_EDIT/R/18_cfa.R",
+    "sha256": "463f0617ade2ade149aa2e7e619df97cf19db5d8286c6d2aac9f67414d664843",
+    "size": 52596
+  },
+  {
+    "path": "_SYSTEM_DO_NOT_EDIT/R/19A_adaptation_diagnostic_report.R",
+    "sha256": "102edc86fc26e5ea8579ad0e1adefe2cf101f43a07a7c98832fe2771e78e07e2",
+    "size": 5676
+  },
+  {
+    "path": "_SYSTEM_DO_NOT_EDIT/R/19C_esem_report.R",
+    "sha256": "d3bd17e4d7266990189a45977d514f0faa1a59514e518d5b3bf0a04138fd796f",
+    "size": 9346
+  },
+  {
+    "path": "_SYSTEM_DO_NOT_EDIT/R/19D_revised_posthoc_report.R",
+    "sha256": "a2dfa353e4c87a25978de5cc299c8f6b8f9b5dd0cb6054a3d0206c87ee9b7cbb",
+    "size": 3699
+  },
+  {
+    "path": "_SYSTEM_DO_NOT_EDIT/R/19E_residual_structure_audit_report.R",
+    "sha256": "6c776e1c221e12a3554dfcd237f5782399b44c05eb30f7491b3214c698310fb1",
+    "size": 4378
+  },
+  {
+    "path": "_SYSTEM_DO_NOT_EDIT/R/19_cfa_report.R",
+    "sha256": "5a86c4d63eed99b73ce656917ccadb7014d51ad0a9baebd7d3b98d58763d562a",
+    "size": 27201
+  },
+  {
+    "path": "_SYSTEM_DO_NOT_EDIT/R/20_final_scoring_reliability.R",
+    "sha256": "16cc0a40fb60f6c81f3b21e6f7c0d078eeb1182c79d23441118a687c13b2ca6c",
+    "size": 36170
+  },
+  {
+    "path": "_SYSTEM_DO_NOT_EDIT/R/21_final_scoring_reliability_report.R",
+    "sha256": "f3b46a70fb2a4fab41ad687a6a30a99875dfe157a4e5bbcc4159a1dee4f322ec",
+    "size": 16504
+  },
+  {
+    "path": "_SYSTEM_DO_NOT_EDIT/R/22_construct_validity.R",
+    "sha256": "e2e00c0b1113574171621b65301d8d8bc911259bdb8ea8e7d819c641b69da374",
+    "size": 19557
+  },
+  {
+    "path": "_SYSTEM_DO_NOT_EDIT/R/23_construct_validity_report.R",
+    "sha256": "144e63265ea9aedc0ab6ef8d7756a3f68666354fcffe499a5b0b91173461d381",
+    "size": 13675
+  },
+  {
+    "path": "_SYSTEM_DO_NOT_EDIT/R/24_criterion_known_groups.R",
+    "sha256": "2ead902f77cca36cac8ab446f1cde2e39b87e69f5a4be6ebb919a581cfe9141c",
+    "size": 31998
+  },
+  {
+    "path": "_SYSTEM_DO_NOT_EDIT/R/25_criterion_known_groups_report.R",
+    "sha256": "55926556f4bfcdae103db04a5075ca41f9febcfab5e6e9aa4d2f39f456da754e",
+    "size": 12778
+  },
+  {
+    "path": "_SYSTEM_DO_NOT_EDIT/R/26_test_retest_agreement.R",
+    "sha256": "6c10df61df784b1b8e1d99f2a4aae3e9fab5013ceb3af4a9e702014f0a3cfc3e",
+    "size": 18613
+  },
+  {
+    "path": "_SYSTEM_DO_NOT_EDIT/R/27_test_retest_agreement_report.R",
+    "sha256": "15e0191b4651abb7924826570d960b2e2f33ac298144e560277367d7fe4abef8",
+    "size": 8948
+  },
+  {
+    "path": "_SYSTEM_DO_NOT_EDIT/R/28_measurement_invariance.R",
+    "sha256": "cdf0e426a449f241914c28b5d6d99c451aed6c047f594563f2f4107e943946c2",
+    "size": 35921
+  },
+  {
+    "path": "_SYSTEM_DO_NOT_EDIT/R/29_measurement_invariance_report.R",
+    "sha256": "1092527e7c8638f1174b7da738d4bcac4ff4b7debd44043a5d9cc902a06b0de0",
+    "size": 24454
+  },
+  {
+    "path": "_SYSTEM_DO_NOT_EDIT/R/30_dif.R",
+    "sha256": "e09096a51cf3d162d03a8d06cd4dd5cc84bda3194154c24ef799226610d597bd",
+    "size": 25704
+  },
+  {
+    "path": "_SYSTEM_DO_NOT_EDIT/R/31_dif_report.R",
+    "sha256": "93b50b021f28329c4e86c5e62e0f63eca595805c1711d12854cf1da1e189bd57",
+    "size": 14883
+  },
+  {
+    "path": "_SYSTEM_DO_NOT_EDIT/R/32_responsiveness.R",
+    "sha256": "56b1547031131786d47b7f85c2711a346971dc45d5e78259572db975afe5da19",
+    "size": 23337
+  },
+  {
+    "path": "_SYSTEM_DO_NOT_EDIT/R/33_responsiveness_report.R",
+    "sha256": "e7efe305bff7202cd6564ffd9358d01fd872f896f43dcde444b4f4f26c7b0fff",
+    "size": 14163
+  },
+  {
+    "path": "_SYSTEM_DO_NOT_EDIT/R/34_interpretability.R",
+    "sha256": "f886f313bee038b0edbd44235d1d79e65fde354a4fcf5e8b49884be2df4777cd",
+    "size": 9106
+  },
+  {
+    "path": "_SYSTEM_DO_NOT_EDIT/R/35_interpretability_report.R",
+    "sha256": "8701fb943a7a2e9ec5edeeeb1f38d976de2e7f9e57e56d8ef767a9eecdb5e353",
+    "size": 11457
+  },
+  {
+    "path": "_SYSTEM_DO_NOT_EDIT/R/36_master_report.R",
+    "sha256": "4a4233c9508cdc99f1ff4b60b7d6e378538ca22d9d8f2c33abc52911ffade4fd",
+    "size": 37393
+  },
+  {
+    "path": "_SYSTEM_DO_NOT_EDIT/R/37_master_report_output.R",
+    "sha256": "ee418d85eebe3693cd424a663a500d070c37e347bf43805426c3c82eb2388d7f",
+    "size": 271124
+  },
+  {
+    "path": "_SYSTEM_DO_NOT_EDIT/RUN_QUESTIONNAIRE_VALIDATOR.R",
+    "sha256": "c7c626349c41ddb0d853e59b757044a8a6d1d78145dda6a9b9479d96d0e3515b",
+    "size": 49238
+  },
+  {
+    "path": "_SYSTEM_DO_NOT_EDIT/VERSION.txt",
+    "sha256": "0ccd4990d8e0fa4731ff613065a24fe917f2dcfbb1ed921e8269ade695077115",
+    "size": 7
+  }
+]

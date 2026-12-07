@@ -1,0 +1,38 @@
+QVal v1.14.1 — Stable maintenance release
+
+Release reason
+--------------
+QVal v1.14.0 contained a hard EFA candidate ceiling of eight factors even when
+Parallel Analysis suggested a larger factor count. This could create a
+contradictory state in which PA suggested (for example) 10 or 13 factors while
+the suggested solution was never attempted.
+
+v1.14.1 change
+--------------
+- Removes the arbitrary maximum of eight EFA factors.
+- Candidate EFA solutions are centered around the PA suggestion:
+  k-1, k, and k+1 where mathematically admissible.
+- Distinguishes an unavailable/not-attempted solution from an actually attempted
+  solution that failed estimation.
+- Preserves all existing scientific guardrails and downstream logic.
+
+Validation evidence
+-------------------
+Windows high-factor focused gate:
+- PA=10 -> candidate solutions 9, 10, 11: PASS
+- PA=13 -> candidate solutions 12, 13, 14: PASS
+- canonical MINRES/oblimin 10-factor estimation: PASS
+- Overall: PASS
+
+Full v1.14.1 acceptance:
+- Core regression tests: 9 / 9 PASS
+- Stress regression tests: 20 / 20 PASS
+- Combined regression tests: 29 / 29 PASS
+- Stress assertions: 290 / 290 PASS
+- Technical errors: 0
+- Expected outputs OK: True
+- Master reports: 29 / 29
+- Full 29-test scope: True
+- Overall: PASS
+
+No other statistical thresholds or downstream validation rules were changed.

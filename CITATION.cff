@@ -1,0 +1,13 @@
+cff-version: 1.2.0
+message: "If you use QVal, please cite it as below, together with the R packages listed in your QVal report."
+title: "QVal Desktop"
+type: software
+version: "1.0.0"
+license: GPL-3.0-or-later
+url: "https://qval.org"
+repository-code: "https://github.com/maksimszolovs-dev/qval-engine"
+authors:
+  - family-names: Zolovs
+    given-names: Maksims
+  - family-names: Zolova
+    given-names: Alīna
