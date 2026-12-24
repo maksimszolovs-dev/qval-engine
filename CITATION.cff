@@ -4,6 +4,7 @@ title: "QVal statistical engine"
 type: software
 version: "1.0.0"
 license: GPL-3.0-or-later
+doi: 10.5281/zenodo.25614876
 url: "https://qval.org"
 repository-code: "https://github.com/maksimszolovs-dev/qval-engine"
 authors:

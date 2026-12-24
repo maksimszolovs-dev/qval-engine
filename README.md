@@ -1,5 +1,7 @@
 # QVal statistical engine
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25614876.svg)](https://doi.org/10.5281/zenodo.25614876)
+
 The R code that performs every calculation in [QVal Desktop](https://qval.org), a program for the psychometric validation of questionnaires.
 
 This repository contains the engine exactly as it is installed with QVal Desktop. It is free software under the **GNU General Public License, version 3 or (at your option) any later version** (see [LICENSE](LICENSE)). The QVal Desktop user interface is proprietary and is not part of this repository.
@@ -35,7 +37,15 @@ readxl, openxlsx, ggplot2, psych, GPArotation, lavaan, semTools, pbivnorm, ordin
 
 ## How to cite
 
+If you used QVal Desktop in your analysis:
+
 Zolovs, M., & Zolova, A. (2026). *QVal Desktop* (Version 1.0.0) [Computer software]. https://qval.org
+
+If you refer to the source code of the engine:
+
+Zolovs, M., & Zolova, A. (2026). *QVal statistical engine* (Version 1.0.0) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.25614877
+
+The DOI [10.5281/zenodo.25614876](https://doi.org/10.5281/zenodo.25614876) always leads to the latest version of the engine.
 
 Please also cite the R packages listed in your QVal Desktop report.
 
