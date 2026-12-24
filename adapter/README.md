@@ -1,13 +1,9 @@
 # QVal Desktop R adapter
 
-`qval_bridge.R` is the versioned infrastructure boundary between the Desktop host and QVal's statistical engine. It must not reimplement statistical formulas or scientific decision rules.
+This folder connects QVal Desktop to the QVal statistical engine.
 
-## R3 baseline
+QVal Desktop starts these scripts as a separate `Rscript` process and exchanges JSON files with them. Most requests go through `qval_bridge.R`, which loads the modules it needs from `canonical/qval-program-v1.14.1/_SYSTEM_DO_NOT_EDIT/R/`. Other scripts in this folder add analyses (for example external validity, longitudinal analyses, measurement invariance, sample size simulation), the teaching data generator, and table and report export.
 
-Desktop `0.1.0-dev.61` uses **single-engine routing**:
+The scripts do not install R packages. QVal Desktop ships with its own R 4.5.2 and package library.
 
-`Desktop → Engine Contract 0.3.0 → qval_bridge.R → canonical QVal Program v1.12.0 stable`
-
-Runtime routing to `engine/reference/qval-program-v1.11.3` and `engine/candidate/qval-program-v1.12.0-dev` is forbidden. Those folders are historical QA/reference artifacts only.
-
-The bridge intentionally sources only the canonical modules required for the requested operation; `00_packages.R` is not executed because a commercial Desktop build must provide a controlled private R runtime rather than installing packages on an end user's machine.
+License: GNU General Public License, version 3 or (at your option) any later version. See `LICENSE` and `AUTHORS`.

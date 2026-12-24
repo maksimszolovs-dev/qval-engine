@@ -94,7 +94,7 @@ for(i in seq_along(analyses)){
  if(!is.finite(benchmark)||benchmark<0||benchmark>1)stop("Hypothesis benchmark must lie between 0 and 1.",call.=FALSE)
  score_name<-scalar(a$score);crit<-scalar(a$criterion_variable);ctype<-toupper(scalar(a$criterion_type,"CONTINUOUS"));timing<-tools::toTitleCase(tolower(scalar(a$timing,"Concurrent")))
  if(is.null(score_cache[[score_name]]))stop(paste0("Analysis refers to unavailable finalized score: ",score_name),call.=FALSE);if(!crit%in%names(df))stop(paste0("Criterion variable not found: ",crit),call.=FALSE)
- x<-score_cache[[score_name]];method<-"";est<-lo<-hi<-pv<-NA_real_;n<-0L;decision<-"NOT EVALUATED";precision<-"NOT EVALUATED";reason<-"";pos_n<-neg_n<-NA_integer_;expected_dir_label<-if(ctype=="BINARY")"—" else if(toupper(scalar(a$expected_direction,"Positive"))=="NEGATIVE")"Negative" else "Positive"
+ x<-score_cache[[score_name]];method<-"";est<-lo<-hi<-pv<-NA_real_;n<-0L;decision<-"NOT EVALUATED";precision<-"NOT EVALUATED";reason<-"";pos_n<-neg_n<-NA_integer_;method_selection<-"";method_reason<-"";alt_method<-"";alt_r<-NA_real_;alt_decision<-"NOT EVALUATED";expected_dir_label<-if(ctype=="BINARY")"—" else if(toupper(scalar(a$expected_direction,"Positive"))=="NEGATIVE")"Negative" else "Positive"
  if(ctype=="BINARY"){
    raw<-as.character(df[[crit]]);positive<-scalar(a$positive_class);if(!nzchar(positive)){reason<-"The criterion-positive category was not specified."} else {
      keep<-!is.na(raw)&nzchar(trimws(raw))&is.finite(x);classes<-unique(trimws(raw[keep]));negative<-setdiff(classes,positive)
@@ -112,8 +112,19 @@ for(i in seq_along(analyses)){
  } else {
    y<-qv284_numeric(df[[crit]],paste('Reference criterion',crit))
    ok<-is.finite(x)&is.finite(y);xx<-x[ok];yy<-y[ok];n<-length(xx)
-   assoc_method<-tolower(scalar(a$correlation_method,if(ctype=='ORDINAL')'Spearman' else 'Pearson'))
-   if(!assoc_method%in%c('pearson','spearman'))stop('Guided correlation method must be Pearson or Spearman.',call.=FALSE)
+   # dev.329: continuous criterion defaults to "Auto" (predefined distribution rule, qv329_auto_method);
+   # an ordinal criterion keeps Spearman; an explicit Pearson/Spearman is a researcher choice.
+   req_method<-tolower(scalar(a$correlation_method,if(ctype=='ORDINAL')'Spearman' else 'Auto'))
+   if(!req_method%in%c('pearson','spearman','auto'))stop('Guided correlation method must be Auto, Pearson or Spearman.',call.=FALSE)
+   if(req_method=='auto'){
+     am<-qv329_auto_method(xx,yy,paste0("the ",score_name," score"),crit)
+     assoc_method<-am$method;method_selection<-"Automatic (QVal rule)";method_reason<-am$reason
+   } else if(ctype=='ORDINAL'&&req_method=='spearman'&&is.null(a$correlation_method)){
+     assoc_method<-req_method;method_selection<-"Automatic (QVal rule)";method_reason<-"Spearman, because the reference criterion is ordinal."
+   } else {
+     assoc_method<-req_method;method_selection<-"Researcher choice";method_reason<-paste0(tools::toTitleCase(req_method),", chosen by the researcher.")
+   }
+   alt_method<-if(assoc_method=='pearson')'spearman' else 'pearson'
    method<-paste(tools::toTitleCase(assoc_method),'correlation')
    if(n<30){reason<-"Fewer than 30 participants had non-missing values for both the questionnaire score and reference criterion."} else if(length(unique(xx))<3||length(unique(yy))<3){reason<-"The questionnaire score or reference criterion had insufficient numeric variability for a stable correlation."} else {
      assoc<-qv284_assoc_cor(xx,yy,assoc_method,B,seed+i*137L,ci_level)
@@ -125,11 +136,13 @@ for(i in seq_along(analyses)){
      se<-sgn*est; slo<-min(sgn*lo,sgn*hi); shi<-max(sgn*lo,sgn*hi)
      decision<-if(is.finite(se)&&se>=benchmark)"SUPPORTED" else "NOT SUPPORTED"
      if(is.finite(est)&&decision=="NOT SUPPORTED"&&abs(est)>=benchmark)reason<-"The correlation reaches the benchmark in size but has the opposite sign to the prespecified direction."
+     alt_r<-suppressWarnings(stats::cor(xx,yy,method=alt_method))
+     if(is.finite(alt_r)) alt_decision<-if(sgn*alt_r>=benchmark)"SUPPORTED" else "NOT SUPPORTED"
      precision<-if(is.finite(slo)&&slo>=benchmark)"ABOVE PRESPECIFIED BENCHMARK" else if(is.finite(shi)&&shi<benchmark)"CI ENTIRELY BELOW BENCHMARK" else "BENCHMARK NOT CLEARLY EXCEEDED"
    }
  }
  if(decision!="NOT EVALUATED"&&n<50)precision<-paste(precision,"SMALL N",sep="; ") else if(decision!="NOT EVALUATED"&&n<100)precision<-paste(precision,"N CAUTION",sep="; ")
- rr<-rr+1L;rows[[rr]]<-data.frame(Questionnaire_Score=score_name,Reference_Criterion=crit,Criterion_Type=tools::toTitleCase(tolower(ctype)),Timing=timing,Method=method,N=n,Estimate=est,CI95_Low=lo,CI95_High=hi,p_value=pv,Benchmark=benchmark,Expected_Direction=expected_dir_label,Decision=decision,Precision=precision,Reason=reason,Positive_N=pos_n,Negative_N=neg_n,stringsAsFactors=FALSE)
+ rr<-rr+1L;rows[[rr]]<-data.frame(Questionnaire_Score=score_name,Reference_Criterion=crit,Criterion_Type=tools::toTitleCase(tolower(ctype)),Timing=timing,Method=method,N=n,Estimate=est,CI95_Low=lo,CI95_High=hi,p_value=pv,Benchmark=benchmark,Expected_Direction=expected_dir_label,Decision=decision,Precision=precision,Reason=reason,Positive_N=pos_n,Negative_N=neg_n,Method_Selection=method_selection,Method_Reason=method_reason,Alternative_Method=if(nzchar(alt_method))tools::toTitleCase(alt_method) else "",Alternative_r=alt_r,Alternative_Decision=alt_decision,Method_Sensitive=(decision!="NOT EVALUATED"&&alt_decision!="NOT EVALUATED"&&alt_decision!=decision),stringsAsFactors=FALSE)
 }
 res_df<-do.call(rbind,rows)
 res_df$Adjusted_p<-rep(NA_real_,nrow(res_df))
@@ -138,5 +151,5 @@ if(length(valid_p))res_df$Adjusted_p[valid_p]<-if(p_adjust=='none')res_df$p_valu
 roc_df<-if(length(rocrows))do.call(rbind,rocrows)else data.frame()
 structure_rows<-lapply(structure,function(z)list(factor=scalar(z$factor),items=as.list(as.character(unlist(z$items%||%list(),use.names=FALSE)))))
 status<-if(any(res_df$Decision=="NOT EVALUATED"))"REVIEW_REQUIRED" else if(all(res_df$Decision=="SUPPORTED"))"SUPPORTED" else "REVIEW_REQUIRED"
-res<-list(schema_version="0.1.0",status=status,module="CRITERION_VALIDITY",module_label="Criterion validity",benchmark_policy="Researcher-configured per-analysis benchmark; not a universal validity criterion",p_adjustment=p_adjust,ci_level=ci_level,seed=seed,bootstrap_iterations=B,structural_basis=scalar(req$structural_basis,"ORIGINAL_CFA"),structural_basis_label=scalar(req$structural_basis_label,"Original independent CFA"),analysis_sample_n=nrow(df),final_items_n=length(unique(unlist(lapply(structure_rows,function(z)unlist(z$items)),use.names=FALSE))),factors_n=length(structure_rows),structure_snapshot=structure_rows,score_provenance=score_provenance,evidence=jsonlite::fromJSON(jsonlite::toJSON(res_df,na="null",dataframe="rows",auto_unbox=TRUE),simplifyVector=FALSE),roc_thresholds=if(nrow(roc_df))jsonlite::fromJSON(jsonlite::toJSON(roc_df,na="null",dataframe="rows",auto_unbox=TRUE),simplifyVector=FALSE)else list(),safeguards=list(benchmark_policy="Hypothesis-specific; default 0.70 is illustrative, not proof",min_pairwise_n=30,binary_min_class_n=10,strong_caution_below=50,caution_below=100,guided_continuous_ordinal_method="Pearson or Spearman, selected per analysis",binary_method="ROC AUC",youden_warning="Sample-derived diagnostic only; not a validated clinical cut-off without independent external validation."))
+res<-list(schema_version="0.1.0",status=status,module="CRITERION_VALIDITY",module_label="Criterion validity",benchmark_policy="Researcher-configured per-analysis benchmark; not a universal validity criterion",p_adjustment=p_adjust,ci_level=ci_level,seed=seed,bootstrap_iterations=B,structural_basis=scalar(req$structural_basis,"ORIGINAL_CFA"),structural_basis_label=scalar(req$structural_basis_label,"Original independent CFA"),analysis_sample_n=nrow(df),final_items_n=length(unique(unlist(lapply(structure_rows,function(z)unlist(z$items)),use.names=FALSE))),factors_n=length(structure_rows),structure_snapshot=structure_rows,score_provenance=score_provenance,evidence=jsonlite::fromJSON(jsonlite::toJSON(res_df,na="null",dataframe="rows",auto_unbox=TRUE),simplifyVector=FALSE),roc_thresholds=if(nrow(roc_df))jsonlite::fromJSON(jsonlite::toJSON(roc_df,na="null",dataframe="rows",auto_unbox=TRUE),simplifyVector=FALSE)else list(),safeguards=list(benchmark_policy="Hypothesis-specific; default 0.70 is illustrative, not proof",min_pairwise_n=30,binary_min_class_n=10,strong_caution_below=50,caution_below=100,guided_continuous_ordinal_method="Continuous: automatic predefined rule (Pearson if both variables have >= 11 distinct values, |skewness| <= 1 and no extreme outliers (3*IQR); otherwise Spearman) unless the researcher chooses; ordinal: Spearman",binary_method="ROC AUC",youden_warning="Sample-derived diagnostic only; not a validated clinical cut-off without independent external validation."))
 jsonlite::write_json(res,result_path,auto_unbox=TRUE,pretty=TRUE,na="null",digits=15)

@@ -176,7 +176,7 @@ qv_refined_fit_one_scenario <- function(items_keep, scenario_id, scenario_label,
   u2 <- 1 - h2
   weak <- primary < .40
   cross <- primary >= .30 & second >= .30
-  low_h2 <- h2 < .30
+  low_h2 <- h2 < .40  # dev.343: same h2 flag as Guided EFA (column name kept for compatibility)
   salient_counts <- tabulate(primary_factor[primary >= .40], nbins = nf)
   small_factors <- sum(salient_counts < 3L)
   upper <- abs(R[upper.tri(R)])

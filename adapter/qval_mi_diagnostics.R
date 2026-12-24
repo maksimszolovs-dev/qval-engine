@@ -37,6 +37,7 @@ qv_mi_collect_diagnostics <- function(store){
       Negative_Variances=variance_bad,Nonpositive_Latent_Covariance=isTRUE(nonpd),Admissible=admissible,
       Admissibility_Status=as.character(adm307$status),Admissibility_Reason=as.character(adm307$reason),
       Admissibility_Checks_JSON=as.character(jsonlite::toJSON(adm307$checks,auto_unbox=TRUE)),
+      Admissibility_Findings_JSON=as.character(jsonlite::toJSON(if(is.null(adm307$findings)) list() else adm307$findings,auto_unbox=TRUE,digits=NA,null="null",na="null")),
       Warning=if(!c_ok)'NOT CONVERGED' else if(!admissible)'INADMISSIBLE — REVIEW VARIANCE/COVARIANCE' else 'NO DETECTED ADMISSIBILITY WARNING',stringsAsFactors=FALSE)
   }
   if(length(rows))do.call(rbind,rows)else data.frame()

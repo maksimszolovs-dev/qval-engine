@@ -122,7 +122,7 @@ evaluate_pair_hypotheses <- function(specs, pair_rows, x, g, parametric, score_n
     mag <- suppressWarnings(as.numeric(scalar(sp$expected_magnitude, "")))
     row <- list(Score=score_name,Group_1=a,Relation=rel,Group_2=b,Central_Type=if(parametric)"Mean" else "Median",
                 Central_1=NA_real_,Central_2=NA_real_,Method="",Adjusted_p=NA_real_,Effect_Size_Type="",Effect_Size=NA_real_,
-                Effect_CI_Low=NA_real_,Effect_CI_High=NA_real_,CI_Level=NA_real_,Threshold=if(is.finite(mag)) abs(mag) else NA_real_,
+                Effect_CI_Low=NA_real_,Effect_CI_High=NA_real_,CI_Level=NA_real_,Threshold=if(is.finite(mag)) abs(mag) else NA_real_,Threshold_Effect=if(is.finite(mag)) abs(mag) else NA_real_,
                 Result="NOT EVALUATED",Reason="")
     if(!a %in% names(central) || !b %in% names(central)){ row$Reason <- "Group not observed."; rows[[k]] <- row; next }
     row$Central_1 <- unname(central[[a]]); row$Central_2 <- unname(central[[b]])
@@ -152,13 +152,19 @@ evaluate_pair_hypotheses <- function(specs, pair_rows, x, g, parametric, score_n
     }
     p_ok <- is.finite(row$Adjusted_p) && row$Adjusted_p < .05
     mag_ok <- TRUE
-    if(is.finite(mag)) mag_ok <- is.finite(row$Effect_Size) && abs(row$Effect_Size) >= abs(mag)
+    # dev.330: the minimum effect is entered as Hedges' g. When a rank test is used the effect
+    # is a rank-biserial r, so the g threshold is converted to the equivalent rank-biserial r
+    # under normality: r_rb = 2*Phi(g/sqrt(2)) - 1 (g = 0.50 -> r_rb = 0.276).
+    mag_eff <- if(is.finite(mag)) abs(mag) else NA_real_
+    if(is.finite(mag) && startsWith(as.character(row$Effect_Size_Type), "Rank")) mag_eff <- 2*stats::pnorm(abs(mag)/sqrt(2))-1
+    row$Threshold_Effect <- mag_eff
+    if(is.finite(mag)) mag_ok <- is.finite(row$Effect_Size) && abs(row$Effect_Size) >= mag_eff
     if(direction_ok && p_ok && mag_ok){ row$Result <- "SUPPORTED"; n_supported <- n_supported + 1L; row$Reason <- "Expected direction, adjusted p < 0.05" }
     else {
       row$Result <- "NOT SUPPORTED"
-      row$Reason <- paste(c(if(!direction_ok)"observed direction is opposite to the hypothesis", if(!p_ok)"adjusted p >= 0.05", if(!mag_ok)sprintf("|effect| below %.2f", abs(mag))), collapse="; ")
+      row$Reason <- paste(c(if(!direction_ok)"observed direction is opposite to the hypothesis", if(!p_ok)"adjusted p >= 0.05", if(!mag_ok)(if(startsWith(as.character(row$Effect_Size_Type),"Rank")) sprintf("|r| below %.2f (equivalent of g = %.2f)", mag_eff, abs(mag)) else sprintf("|g| below %.2f", mag_eff))), collapse="; ")
     }
-    if(row$Result=="SUPPORTED" && is.finite(mag)) row$Reason <- paste0(row$Reason, sprintf(", |effect| >= %.2f", abs(mag)))
+    if(row$Result=="SUPPORTED" && is.finite(mag)) row$Reason <- paste0(row$Reason, if(startsWith(as.character(row$Effect_Size_Type),"Rank")) sprintf(", |r| >= %.2f (equivalent of g = %.2f)", mag_eff, abs(mag)) else sprintf(", |g| >= %.2f", mag_eff))
     if(row$Result=="SUPPORTED") row$Reason <- paste0(row$Reason, ".")
     rows[[k]] <- row
   }

@@ -194,6 +194,55 @@ column_values_operation <- function() {
   )
 }
 
+full_data_operation <- function() {
+  # dev.334 Data view: every row and column of the imported table, exactly as
+  # read for analysis (same reader and header cleaning as the preview), sent
+  # column by column as text; empty cells and NA become null.
+  stop_if_missing(input_file, "Input file")
+  df <- normalise_df(read_rectangular(input_file))
+  cols <- lapply(seq_along(df), function(j) {
+    x <- df[[j]]
+    numeric <- is.numeric(x)
+    v <- if (inherits(x, c("POSIXct", "POSIXt", "Date"))) format(x) else if (numeric) format(x, digits = 15, trim = TRUE, scientific = FALSE, drop0trailing = TRUE) else as.character(x)
+    v[is.na(x) | (!numeric & trimws(v) == "")] <- NA_character_
+    list(name = names(df)[j], numeric = numeric, values = I(unname(v)))
+  })
+  list(
+    schema_version = "0.1.0",
+    status = "READY",
+    source = list(file_name = basename(input_file), source_sheet = attr(df, "source_sheet"), row_count = nrow(df), column_count = ncol(df)),
+    columns = cols
+  )
+}
+
+write_data_operation <- function() {
+  # dev.335 Data view editing: write the corrected table as a new .xlsx copy
+  # (one sheet "Data"). The researcher's original file is never modified.
+  # A column that was numeric in the source stays numeric while every value is
+  # a number; text columns stay text (so IDs such as 007 keep their zeros).
+  stop_if_missing(config_file, "Configuration file")
+  if (is.null(output_file) || !nzchar(output_file)) stop("--output is required")
+  req <- jsonlite::fromJSON(config_file, simplifyVector = FALSE)
+  cols <- req$columns
+  if (!length(cols)) stop("The corrected table has no columns.")
+  n <- length(cols[[1]]$values)
+  df <- as.data.frame(lapply(cols, function(c) {
+    v <- vapply(c$values, function(x) if (is.null(x)) NA_character_ else as.character(x), character(1))
+    if (length(v) != n) stop("Columns of the corrected table have different lengths.")
+    v[!is.na(v) & !nzchar(trimws(v))] <- NA_character_
+    num <- suppressWarnings(as.numeric(v))
+    if (isTRUE(c$numeric) && all(is.na(v) | !is.na(num))) num else v
+  }), stringsAsFactors = FALSE, check.names = FALSE)
+  if (!n) df <- df[0, , drop = FALSE]
+  names(df) <- vapply(cols, function(c) as.character(c$name), character(1))
+  dir.create(dirname(output_file), recursive = TRUE, showWarnings = FALSE)
+  wb <- openxlsx::createWorkbook()
+  openxlsx::addWorksheet(wb, "Data")
+  openxlsx::writeData(wb, "Data", df, keepNA = FALSE)
+  openxlsx::saveWorkbook(wb, output_file, overwrite = TRUE)
+  list(schema_version = "0.1.0", status = "WRITTEN", path = normalizePath(output_file, winslash = "/", mustWork = TRUE), row_count = nrow(df), column_count = ncol(df))
+}
+
 materialize_operation <- function() {
   stop_if_missing(input_file, "Input file")
   stop_if_missing(config_file, "Configuration file")
@@ -702,6 +751,8 @@ augment_cfa_candidate_operation <- function() {
 result <- tryCatch({
   if (identical(operation, "preview")) preview_operation()
   else if (identical(operation, "column_values")) column_values_operation()
+  else if (identical(operation, "full_data")) full_data_operation()
+  else if (identical(operation, "write_data")) write_data_operation()
   else if (identical(operation, "materialize")) materialize_operation()
   else if (identical(operation, "augment_cfa_candidate")) augment_cfa_candidate_operation()
   else stop("Unsupported intake operation.")
@@ -710,5 +761,5 @@ result <- tryCatch({
 })
 
 if (is.null(result_file) || !nzchar(result_file)) stop("--result is required")
-writeLines(jsonlite::toJSON(result, auto_unbox = TRUE, pretty = TRUE, na = "null", dataframe = "rows"), result_file, useBytes = TRUE)
+writeLines(jsonlite::toJSON(result, auto_unbox = TRUE, pretty = !identical(operation, "full_data"), na = "null", dataframe = "rows"), result_file, useBytes = TRUE)
 if (identical(result$status, "TECHNICAL_ERROR")) quit(status = 1L)

@@ -285,7 +285,7 @@ safe_records <- function(x){ if(is.null(x)||!is.data.frame(x)||!nrow(x)) return(
 res <- list(
   schema_version="0.1.0",status=if(!length(keep_vars))"CANNOT_ANALYSE" else if(any(overall_df$Overall_Status %in% c("NOT ESTABLISHED","LIMITED COMPARABILITY","COMPARABLE WITH ITEM-LEVEL CAUTION")))"REVIEW_REQUIRED" else "SUPPORTED",
   module="GROUP_EQUIVALENCE",module_label="Measurement invariance & item fairness",structural_basis=scalar(req$structural_basis,"ORIGINAL_CFA"),
-  structural_basis_label=if(scalar(req$structural_basis,"ORIGINAL_CFA")=="POSTHOC_REVISED") "Post-hoc Revised CFA" else "Original independent CFA",
+  structural_basis_label=scalar(req$structural_basis_label,if(scalar(req$structural_basis,"ORIGINAL_CFA")=="POSTHOC_REVISED") "Post-hoc Revised CFA" else "Original independent CFA"),
   analysis_sample_n=nrow(df), final_items_n=length(final_items), factors_n=length(structure_rows),
   structure_snapshot=lapply(structure_rows,function(z)list(factor=z$factor,items=as.list(z$items))),
   model_syntax=QV$final_cfa_model$model,model_transfer_verified=isTRUE(model_transfer_verified),

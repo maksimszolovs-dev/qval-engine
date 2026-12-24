@@ -42,7 +42,14 @@ qv_run_manual_longitudinal <- function(cfg,df,x,vars,base) {
   scorevec<-function(index,it) qv_lg_score(x[index,it,drop=FALSE],agg,minprop)
   auc<-qv_lg_auc
   youden<-qv_lg_youden
-  desc<-list();change<-list();responsive<-list();anchorrows<-list();microws<-list();points<-list();warnings<-list();
+  desc<-list();change<-list();responsive<-list();anchorrows<-list();microws<-list();points<-list();warnings<-list();rcirows<-list()
+  # dev.351: Jacobson-Truax reliable change index. Reliability = Cronbach alpha of the score's items at T1
+  # (complete cases) unless the user gives one value (for example, a test-retest ICC).
+  rci_rel_user<-suppressWarnings(as.numeric(opt$rci_reliability %||% NA_real_))
+  if(length(rci_rel_user)!=1L) rci_rel_user<-NA_real_
+  if(is.finite(rci_rel_user)&&(rci_rel_user<=0||rci_rel_user>=1)) fail('Reliability for the reliable change index must be between 0 and 1.')
+  rci_alpha<-function(it){z<-x[ia,it,drop=FALSE];z<-z[stats::complete.cases(z),,drop=FALSE];k<-ncol(z)
+    if(k<2L||nrow(z)<3L)return(NA_real_);S<-stats::cov(z);if(sum(S)<=0)return(NA_real_);k/(k-1)*(1-sum(diag(S))/sum(S))}
   qv_stage('longitudinal.start',list(n_matched=length(matched),scores=as.list(scores)))
   for(si in seq_along(scores)) {
     s<-scores[[si]]
@@ -59,6 +66,15 @@ qv_run_manual_longitudinal <- function(cfg,df,x,vars,base) {
     desc[[length(desc)+1L]]<-list(score=s,n=n,n_excluded=length(matched)-n,precision_flag=if(n<30)'SMALL N — REVIEW' else 'OK',t1_mean=mean1,t1_sd=sd1,t1_median=median(u),t1_q1=unname(quantile(u,.25)),t1_q3=unname(quantile(u,.75)),t2_mean=mean2,t2_sd=sd2,t2_median=median(v),t2_q1=unname(quantile(v,.25)),t2_q3=unname(quantile(v,.75)))
     change[[length(change)+1L]]<-list(score=s,n=n,mean_change=md,change_ci=list(lower=ci[1],upper=ci[2]),median_paired_difference=median(d),paired_test=choice,paired_test_statistic=safe(test_stat),paired_test_p=safe(if(choice=='t')t_p else w_p),paired_t_p=safe(t_p),wilcoxon_p=safe(w_p))
     responsive[[length(responsive)+1L]]<-list(score=s,n=n,es=safe(es),es_ci=if(is.null(beci))NULL else beci$ci,es_bootstrap=beci,srm=safe(srm),srm_ci=if(is.null(bsci))NULL else bsci$ci,srm_bootstrap=bsci)
+    rel_src<-if(is.finite(rci_rel_user))'User-specified reliability' else 'Cronbach alpha at T1'
+    rel<-if(is.finite(rci_rel_user)) rci_rel_user else if(startsWith(s,'RAW:')) NA_real_ else rci_alpha(it)
+    if(is.finite(rel)&&rel>0&&rel<1&&is.finite(sd1)&&sd1>0){
+      sem<-sd1*sqrt(1-rel);sdiff<-sqrt(2)*sem;rc<-d/sdiff;orc<-if(direction=='higher')rc else -rc
+      rcirows[[length(rcirows)+1L]]<-list(score=s,n=n,reliability=rel,reliability_source=rel_src,sd_t1=sd1,sem=sem,s_diff=sdiff,
+        reliable_change_threshold=1.96*sdiff,n_improved=sum(orc>1.96),n_no_change=sum(abs(orc)<=1.96),n_deteriorated=sum(orc< -1.96),
+        pct_improved=100*mean(orc>1.96),pct_no_change=100*mean(abs(orc)<=1.96),pct_deteriorated=100*mean(orc< -1.96))
+    } else rcirows[[length(rcirows)+1L]]<-list(score=s,n=n,reliability=if(is.finite(rel))rel else NULL,reliability_source=rel_src,
+        reason=if(startsWith(s,'RAW:')&&!is.finite(rci_rel_user))'A single raw variable has no internal consistency; enter a reliability value (for example, a test-retest ICC).' else 'Reliability or baseline SD is not usable for the reliable change index.')
     points[[s]]<-list(individual=lapply(seq_len(n),function(i)list(t1=u[i],t2=v[i])),baseline_change=lapply(seq_len(n),function(i)list(baseline=u[i],change=d[i])))
     if(!nzchar(anchor))next
     av<-trimws(as.character(df[[anchor]][ib[good]]));ok<-!is.na(av)&av%in%c(stable,changed);z<-if(direction=='higher')d[ok] else -d[ok];grp<-as.integer(av[ok]==changed);n0<-sum(grp==0);n1<-sum(grp==1);nn<-length(z)
@@ -69,7 +85,10 @@ qv_run_manual_longitudinal <- function(cfg,df,x,vars,base) {
     auc_value<-reference$auc;ci_auc<-reference$auc_ci
     rho<-reference$rho;p_rho<-reference$rho_p;ci_rho<-reference$rho_ci
     anchorrows[[length(anchorrows)+1L]]<-list(score=s,anchor=anchor,stable_class=stable,change_class=changed,comparison=anchor_mode,n=nn,n_stable=n0,n_changed=n1,spearman_rho=safe(rho),spearman_p=safe(p_rho),rho_ci=ci_rho$ci,auc=safe(auc_value),auc_ci=ci_auc$ci,auc_bootstrap=ci_auc,rho_bootstrap=ci_rho,
-      decision='EXPLORATORY',caution=reference$caution)
+      decision='EXPLORATORY',caution=reference$caution,
+      # dev.351: Guyatt responsiveness ratio = mean oriented change in the changed group / SD of change in the stable group.
+      changed_mean_change=safe(mean(oriented[grp==1])),stable_sd_change=safe(stats::sd(oriented[grp==0])),
+      guyatt_ratio=safe({sds<-stats::sd(oriented[grp==0]);if(is.finite(sds)&&sds>0)mean(oriented[grp==1])/sds else NA_real_}))
     ym<-reference$mic
     if(!is.null(ym)){
       signed_factor<-if(direction=='higher')1 else -1
@@ -89,7 +108,7 @@ qv_run_manual_longitudinal <- function(cfg,df,x,vars,base) {
     rocpoints<-lapply(thresholds,function(cut){pred<-oriented>=cut;list(fpr=sum(pred&grp==0)/n0,tpr=sum(pred&grp==1)/n1)})
     points[[s]]$roc<-rocpoints
   }
-  base$longitudinal<-list(engine_version='shared-v294',n_matched=length(matched),n_t1=length(ia),n_t2=length(ib),time_labels=list(t1=t1,t2=t2),descriptives=desc,change=change,responsiveness=responsive,anchor=anchorrows,mic=microws,plot_data=points,warnings=warnings,options=list(test=choice,aggregation=agg,min_proportion=minprop,bootstrap_replicates=B,seed=seed,anchor_mode=anchor_mode,direction=direction,ci_level=.95))
+  base$longitudinal<-list(engine_version='shared-v294',n_matched=length(matched),n_t1=length(ia),n_t2=length(ib),time_labels=list(t1=t1,t2=t2),descriptives=desc,change=change,responsiveness=responsive,reliable_change=rcirows,anchor=anchorrows,mic=microws,plot_data=points,warnings=warnings,options=list(test=choice,aggregation=agg,min_proportion=minprop,bootstrap_replicates=B,seed=seed,anchor_mode=anchor_mode,direction=direction,ci_level=.95))
   if(!length(desc))base$status<-'REVIEW_REQUIRED'
   qv_stage('longitudinal.complete',list(n_matched=length(matched),scores=length(desc),anchors=length(anchorrows)))
   base

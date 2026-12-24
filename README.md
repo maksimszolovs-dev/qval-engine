@@ -2,7 +2,9 @@
 
 The R code that performs every calculation in [QVal Desktop](https://qval.org), a program for the psychometric validation of questionnaires.
 
-This repository contains the engine exactly as it is installed with QVal Desktop. It is free software under the **GNU General Public License, version 3** (see [LICENSE](LICENSE)). The QVal Desktop user interface is proprietary and is not part of this repository.
+This repository contains the engine exactly as it is installed with QVal Desktop. It is free software under the **GNU General Public License, version 3 or (at your option) any later version** (see [LICENSE](LICENSE)). The QVal Desktop user interface is proprietary and is not part of this repository.
+
+QVal Desktop is not related to the R package Qval, which validates Q-matrices in cognitive diagnosis models.
 
 | | |
 |---|---|
@@ -13,27 +15,29 @@ This repository contains the engine exactly as it is installed with QVal Desktop
 
 ## What it does
 
-Data quality and item analysis, factorability, exploratory factor analysis (parallel analysis, MAP), confirmatory factor analysis (ML, MLR, WLSMV) with one documented post-hoc revision, reliability (omega, alpha, ordinal coefficients), construct, criterion and known-groups validity, measurement invariance and DIF, test–retest reliability, responsiveness, and Word/PDF report export.
+Data quality and item analysis, factorability, exploratory factor analysis (parallel analysis, MAP), confirmatory factor analysis (ML, MLR, WLSMV, ULSMV) and ESEM, one documented post-hoc revision, reliability (omega, alpha, ordinal coefficients), construct, criterion and known-groups validity, measurement invariance and DIF, test–retest reliability, responsiveness, sample size simulation, synthetic teaching data, and Word report export.
 
 ## Structure
 
 | Folder | Contents |
 |---|---|
 | `canonical/qval-program-v1.14.1/_SYSTEM_DO_NOT_EDIT/R/` | Statistical modules |
-| `adapter/` | Bridge between QVal Desktop and the modules (`qval_bridge.R`), longitudinal, invariance and DIF engines, table and report export |
+| `adapter/` | Bridge between QVal Desktop and the modules (`qval_bridge.R`), external validity, longitudinal, invariance and DIF analyses, sample size simulation, teaching data generator, table and report export |
 | `intake/` | Input template |
 
-QVal Desktop runs the engine as a separate `Rscript` process and exchanges JSON files with it. The adapter does not reimplement statistical formulas; it calls the canonical modules.
+QVal Desktop runs the engine as a separate `Rscript` process and exchanges JSON files with it. Model estimation is done by established R packages (mainly lavaan and psych). Some statistics, such as ICC, SEM and SDC, Bland-Altman limits, AUC, effect sizes and bootstrap intervals, are computed by the engine's own R code, which you can read in `canonical/` and `adapter/`.
+
+The file `V1141_STABLE_SHA256.json` is a historical record of the original engine 1.14.1 release. The modules changed after that (license headers, corrections), so their checksums differ from it.
 
 ## Required R packages
 
-readxl, openxlsx, ggplot2, psych, GPArotation, lavaan, semTools, ordinal, officer, flextable, jsonlite, xml2 (and their dependencies). The exact versions used in each release are listed in the Reproducibility section of every QVal report and in `THIRD_PARTY_NOTICES.txt` of the installation.
+readxl, openxlsx, ggplot2, psych, GPArotation, lavaan, semTools, pbivnorm, ordinal, officer, flextable, jsonlite, xml2 (and their dependencies). The exact versions used in each release are listed in the Reproducibility section of every QVal Desktop report and in `THIRD_PARTY_NOTICES.txt` of the installation.
 
 ## How to cite
 
 Zolovs, M., & Zolova, A. (2026). *QVal Desktop* (Version 1.0.0) [Computer software]. https://qval.org
 
-Please also cite the R packages listed in your QVal report.
+Please also cite the R packages listed in your QVal Desktop report.
 
 ## Contact
 

@@ -123,6 +123,98 @@ qv292_precision_bundle <- function(fit, fmap, sample, types=NULL) {
   ),error=function(e){message('QVAL292_PRECISION_UNAVAILABLE: ',conditionMessage(e));empty})
 }
 
+# dev.327: corrected item-rest correlation for Guided CFA Table B. Each item is
+# correlated (Pearson, pairwise complete) with the mean of the OTHER items of its
+# CFA factor in the CFA sample (QV$main_scored rows, i.e. after reverse scoring).
+# Primary factor = the factor with the largest |standardized loading| for the item.
+# Rest mean uses the Module 2 completion rule (Minimum_Item_Completion, default 0.80).
+qval328_item_rest_vec <- function(dat, items, primary) {
+  # dev.328: shared by CFA Table B (dev.327) and EFA sample descriptives.
+  # items: item names; primary: their primary factor labels (same length).
+  out <- rep(NA_real_, length(items))
+  if (!is.data.frame(dat) || !nrow(dat) || !length(items)) return(out)
+  items <- as.character(items); primary <- as.character(primary)
+  # Use the reverse-scored columns (<item>__SCORED) when the sample carries them;
+  # QV$main_scored keeps both the raw and the scored versions of every item.
+  for (it in unique(items)) {
+    sc <- paste0(it, "__SCORED")
+    if (sc %in% names(dat)) dat[[it]] <- dat[[sc]]
+  }
+  min_comp <- suppressWarnings(as.numeric(tryCatch(qv_get_setting("Minimum_Item_Completion", "0.80"), error = function(e) "0.80")))
+  if (!is.finite(min_comp) || min_comp <= 0 || min_comp > 1) min_comp <- 0.80
+  for (k in seq_along(items)) {
+    item <- items[k]
+    if (is.na(primary[k]) || !(item %in% names(dat))) next
+    rest <- setdiff(items[!is.na(primary) & primary == primary[k]], item)
+    rest <- rest[rest %in% names(dat)]
+    if (!length(rest)) next
+    m <- as.matrix(dat[, rest, drop = FALSE]); storage.mode(m) <- "numeric"
+    n_ok <- rowSums(!is.na(m)); need <- max(1L, ceiling(min_comp * length(rest)))
+    rs <- rep(NA_real_, nrow(m))
+    rs[n_ok >= need] <- rowMeans(m[n_ok >= need, , drop = FALSE], na.rm = TRUE)
+    x <- suppressWarnings(as.numeric(dat[[item]]))
+    ok <- stats::complete.cases(x, rs)
+    if (sum(ok) >= 3L && stats::sd(x[ok]) > 0 && stats::sd(rs[ok]) > 0)
+      out[k] <- round(stats::cor(x[ok], rs[ok]), 3)
+  }
+  out
+}
+
+qval333_range_missing <- function(dat, items, scored = FALSE) {
+  # dev.333: observed minimum, maximum and number of missing responses per item,
+  # taken from the same column the table's mean uses (scored = TRUE: the
+  # reverse-scored <item>__SCORED column when the sample carries it).
+  items <- as.character(items)
+  out <- data.frame(Min = rep(NA_real_, length(items)), Max = NA_real_, Missing_N = NA_integer_)
+  if (!is.data.frame(dat) || !nrow(dat)) return(out)
+  for (k in seq_along(items)) {
+    col <- items[k]
+    if (scored && paste0(col, "__SCORED") %in% names(dat)) col <- paste0(col, "__SCORED")
+    if (!(col %in% names(dat))) next
+    x <- suppressWarnings(as.numeric(dat[[col]]))
+    ok <- is.finite(x)
+    out$Missing_N[k] <- sum(!ok)
+    if (any(ok)) { out$Min[k] <- min(x[ok]); out$Max[k] <- max(x[ok]) }
+  }
+  out
+}
+
+qval333_scored_sample <- function(dat) {
+  # dev.333: one rule everywhere. When the researcher marks an item Reverse,
+  # every downstream statistic uses the reverse-scored values. The CFA sample
+  # keeps raw responses under the item name and scored ones in <item>__SCORED;
+  # the canonical descriptive primitive reads the item name, so hand it a copy
+  # in which the item columns hold the scored values.
+  if (!is.data.frame(dat) || !nrow(dat)) return(dat)
+  sc <- grep("__SCORED$", names(dat), value = TRUE)
+  for (s in sc) { it <- sub("__SCORED$", "", s); if (it %in% names(dat)) dat[[it]] <- dat[[s]] }
+  dat
+}
+
+qval333_add_range_cols <- function(desc, dat) {
+  # CFA Table B: reverse-scored values, as for its mean, SD and quartiles.
+  if (!is.data.frame(desc) || !nrow(desc) || !("Item" %in% names(desc))) return(desc)
+  rm <- tryCatch(qval333_range_missing(dat, desc$Item, scored = TRUE), error = function(e) NULL)
+  if (!is.data.frame(rm) || nrow(rm) != nrow(desc)) return(desc)
+  desc[["Missing (n)"]] <- rm$Missing_N; desc[["Min"]] <- rm$Min; desc[["Max"]] <- rm$Max
+  desc
+}
+
+qval327_add_item_rest <- function(desc, dat, loadings) {
+  if (!is.data.frame(desc) || !nrow(desc) || !("Item" %in% names(desc))) return(desc)
+  desc[["Corrected item-rest r"]] <- NA_real_
+  if (!is.data.frame(dat) || !nrow(dat) || !is.data.frame(loadings) || !nrow(loadings) ||
+      !all(c("Factor", "Item") %in% names(loadings))) return(desc)
+  ld <- loadings
+  ld$abs_l <- abs(suppressWarnings(as.numeric(ld$Standardized_Loading)))
+  ld$abs_l[!is.finite(ld$abs_l)] <- -1
+  ld <- ld[order(as.character(ld$Item), -ld$abs_l), , drop = FALSE]
+  ld <- ld[!duplicated(as.character(ld$Item)), , drop = FALSE]
+  r <- qval328_item_rest_vec(dat, as.character(ld$Item), as.character(ld$Factor))
+  desc[["Corrected item-rest r"]] <- r[match(as.character(desc$Item), as.character(ld$Item))]
+  desc
+}
+
 safe_df_records <- function(x) {
   if (is.null(x) || !is.data.frame(x) || nrow(x) == 0L) return(list())
   jsonlite::fromJSON(jsonlite::toJSON(x, dataframe = "rows", na = "null", null = "null", auto_unbox = TRUE), simplifyVector = FALSE)
@@ -186,6 +278,8 @@ base_provenance <- function(input_file = NULL) {
 }
 
 write_result <- function(status, payload = list(), issues = list(), input_file = NULL) {
+  # dev.332: release bootstrap worker processes before the result is written.
+  if (exists("qv332_stop_cluster", mode = "function")) try(qv332_stop_cluster(), silent = TRUE)
   out <- list(
     schema_version = "0.4.0",
     request_id = request_id,
@@ -205,7 +299,51 @@ issue_records <- function() {
   keep <- c("Severity", "Module", "Check", "Message", "Recommended_Action")
   x <- QV$issues[, keep, drop = FALSE]
   names(x) <- c("severity", "module", "check", "message", "recommended_action")
+  x <- qv357_binary_response_pattern_text(x)
   safe_df_records(x)
+}
+
+# dev.357: with yes/no items only, the same answer to every item is common (for example, people
+# without symptoms answer "no" to every question of a screening checklist). The canonical message
+# speaks of straight-lining/long-string; for all-binary questionnaires it is reworded in plain English.
+# dev.357: participant quality plus the shared raw answer of participants who gave the same answer to
+# every item (Same_Answer), so the student can see WHAT they answered (e.g. all 0 = all "no").
+qv357_participant_quality_records <- function() {
+  pq <- QV$participant_quality
+  if (is.null(pq) || !is.data.frame(pq) || !nrow(pq)) return(list())
+  out <- tryCatch({
+    ms <- QV$main_scored; nm <- names(QV$scored_item_names)
+    nm <- nm[nm %in% names(ms)]
+    if (length(nm) && nrow(ms) == nrow(pq)) {
+      m <- as.matrix(ms[, nm, drop = FALSE])
+      pq$Same_Answer <- apply(m, 1L, function(r) { r <- r[!is.na(r) & nzchar(trimws(as.character(r)))]; u <- unique(trimws(as.character(r))); if (length(u) == 1L) u else NA_character_ })
+    }
+    pq
+  }, error = function(e) pq)
+  nn <- gsub("([a-z0-9])([A-Z])", "\\1_\\2", trimws(names(out)), perl = TRUE)
+  nn <- gsub("^_+|_+$", "", gsub("[^A-Za-z0-9]+", "_", nn, perl = TRUE), perl = TRUE)
+  names(out) <- tolower(nn)
+  safe_df_records(out)
+}
+
+qv357_binary_response_pattern_text <- function(x) {
+  out <- tryCatch({
+    it <- QV$items
+    if (is.null(it) || !"Response_Type" %in% names(it)) return(x)
+    inc <- if ("Include" %in% names(it)) toupper(as.character(it$Include)) == "YES" else rep(TRUE, nrow(it))
+    types <- toupper(as.character(it$Response_Type[inc]))
+    if (!length(types) || !all(types == "BINARY")) return(x)
+    hit <- which(x$check == "Response-pattern diagnostics" & toupper(x$severity) == "REVIEW")
+    for (i in hit) {
+      n <- suppressWarnings(as.integer(sub("^([0-9]+) participant.*$", "\\1", x$message[i])))
+      if (is.na(n)) next
+      x$message[i] <- paste0(n, " participant(s) gave the same answer to every item (for example, \"no\" to all). ",
+        "With yes/no items this is common: in a screening checklist, people without the problem answer no to every question.")
+      x$recommended_action[i] <- "Check who they are before you decide anything. Do not remove them only because of this pattern: it is not proof of careless responding."
+    }
+    x
+  }, error = function(e) x)
+  out
 }
 
 load_canonical_module <- function(name) {
@@ -232,6 +370,8 @@ load_canonical_module <- function(name) {
   overlay <- switch(name,
     "12_factorability.R" = "qval_dev298_factorability_override.R",
     "14_efa.R" = "qval_dev298_efa_override.R",
+    "18_cfa.R" = "qval_cross_loading_v355.R",
+    "18C_esem.R" = "qval_cross_loading_v355.R",
     NULL)
   if (!is.null(overlay)) {
     source(file.path(dirname(normalizePath(sub("^--file=", "", grep("^--file=", commandArgs(trailingOnly=FALSE), value=TRUE)[1]))), overlay), local = .GlobalEnv)
@@ -624,7 +764,7 @@ run_factorability <- function(input_file) {
       matrix_diagnostics = diagnostics,
       eigenvalues = eigenvalues,
       high_correlations = high_pairs,
-      participant_quality = canonical_records(QV$participant_quality),
+      participant_quality = qv357_participant_quality_records(),
       item_quality = canonical_records(QV$item_quality),
       response_distributions = canonical_records(QV$response_distributions),
       data_quality_summary = canonical_records(QV$data_quality_summary),
@@ -791,6 +931,8 @@ run_efa <- function(input_file) {
         "Item", "Valid_N", "Missing_Percent", "Mean", "SD",
         "Median", "Q1", "Q3", "Floor_Percent", "Ceiling_Percent"
       )
+      rm_i <- tryCatch(qval333_range_missing(QV$item_analysis_sample, desc_i$Item, scored = TRUE), error = function(e) NULL)
+      if (is.data.frame(rm_i) && nrow(rm_i) == nrow(desc_i)) { desc_i$Missing_N <- rm_i$Missing_N; desc_i$Min <- rm_i$Min; desc_i$Max <- rm_i$Max }
       efa_sample_descriptives <- safe_normalized_records(desc_i)
     }
   }
@@ -829,6 +971,10 @@ run_efa <- function(input_file) {
       detail_i$Weak_Loading_lt_40 <- as.logical(sol_i$weak)
       detail_i$Cross_Loading_ge_30 <- as.logical(sol_i$cross)
       detail_i$Low_Communality_lt_30 <- as.logical(sol_i$low_h2)
+      # dev.328: corrected item-rest r within the item's primary factor of THIS candidate
+      # solution, in the development/EFA sample (QV$item_analysis_sample, reverse-scored).
+      detail_i$Item_Rest_r <- tryCatch(qval328_item_rest_vec(QV$item_analysis_sample, detail_i$Item, detail_i$Primary_Factor),
+                                       error = function(e) rep(NA_real_, nrow(detail_i)))
 
       phi_i <- sol_i$Phi
       phi_rows <- list()
@@ -1330,13 +1476,15 @@ run_cfa_core <- function(input_file) {
     if (exists("qv_master_item_descriptives_from_sample_ms", mode = "function") &&
         !is.null(QV$cfa_sample) && is.data.frame(QV$cfa_sample) && nrow(QV$cfa_sample) &&
         length(cfa_desc_items)) {
-      qv_master_item_descriptives_from_sample_ms(QV$cfa_sample, cfa_desc_items)
+      qv_master_item_descriptives_from_sample_ms(qval333_scored_sample(QV$cfa_sample), cfa_desc_items)
     } else data.frame()
   }, error = function(e) {
     message("QVAL_CFA_DESCRIPTIVES_ERROR: ", conditionMessage(e))
     data.frame()
   })
   if (is.data.frame(cfa_desc) && nrow(cfa_desc) && !("Message" %in% names(cfa_desc))) {
+    cfa_desc <- tryCatch(qval327_add_item_rest(cfa_desc, QV$cfa_sample, QV$cfa_loadings), error = function(e) { message("QVAL_CFA_ITEM_REST_ERROR: ", conditionMessage(e)); cfa_desc })
+    cfa_desc <- qval333_add_range_cols(cfa_desc, QV$cfa_sample)
     # Preserve canonical display-column names for the Desktop CFA contract.
     # safe_normalized_records() lower-cased these names in dev.147, while the
     # CFA renderer consumes the canonical names (Item, Valid (N), Missing (%), ...).
@@ -1358,6 +1506,10 @@ run_cfa_core <- function(input_file) {
     sample_dat=QV$cfa_sample, items=QV$cfa_retained_items, factor_map=if(exists("cfa_factor_map")) cfa_factor_map else NULL,
     fit_summary=QV$esem_fit_summary, loadings=cfa_esem_loadings, signals=cfa_esem_crossloading_signals
   )
+  cfa_cross_loading_review <- tryCatch(qv355_cross_loading_review(QV$cfa_fit, QV$cfa_loadings, QV$cfa_modification_indices,
+    if (isTRUE(esem_ok)) QV$esem_fit else NULL, if (isTRUE(esem_ok)) QV$esem_target_info else NULL), error=function(e) data.frame())
+  cfa_esem_ran <- isTRUE(esem_ok)
+  cfa_esem_reason <- if (cfa_esem_ran) "" else (cfa_esem_error %||% QV$esem_eligibility_reason %||% "")
   cfa_esem_diag_path <- qv_desktop_write_esem_diagnostic(input_file,cfa_esem_diagnostic,"NEW_CFA")
 
   # Current CFA factor map (unchanged EFA-derived primary assignment).
@@ -1426,8 +1578,12 @@ run_cfa_core <- function(input_file) {
     } else { cfa_discriminant$AVE_1<-NA_real_; cfa_discriminant$AVE_2<-NA_real_; cfa_discriminant$Sqrt_AVE_1<-NA_real_; cfa_discriminant$Sqrt_AVE_2<-NA_real_ }
   }
 
+  # dev.332: all bootstrap 95% CIs are computed in one visible step (parallel workers).
+  qv_desktop_progress("precision", "Computing bootstrap 95% confidence intervals.")
   cfa_discriminant <- qv292_attach_discriminant_ci(cfa_discriminant,QV$cfa_fit,cfa_factor_map,QV$cfa_sample,
     setNames(toupper(as.character(QV$items$Response_Type)),as.character(QV$items$Item)),B=200L,seed=294L)
+  cfa_precision_bundle_dev332 <- qv292_precision_bundle(QV$cfa_fit,cfa_factor_map,QV$cfa_sample,
+    setNames(toupper(as.character(QV$items$Response_Type)),as.character(QV$items$Item)))
 
   # dev.149 — always write a machine-readable CFA diagnostic sidecar.
   # This report is deliberately generated even when the UI tables are empty, so
@@ -1524,11 +1680,11 @@ run_cfa_core <- function(input_file) {
       residual_covariance_review = safe_df_records(cfa_residual_covariance_review_desktop),
       esem_loadings = safe_df_records(cfa_esem_loadings),
       esem_crossloading_signals = safe_df_records(cfa_esem_crossloading_signals),
+      cross_loading_review = safe_df_records(cfa_cross_loading_review), esem_ran = cfa_esem_ran, esem_not_run_reason = cfa_esem_reason,
       esem_decision = clean_scalar(QV$esem_decision),
       esem_diagnostic_report_path = cfa_esem_diag_path,
       esem_diagnostic_audit = cfa_esem_diagnostic,
-      cfa_precision = qv292_precision_bundle(QV$cfa_fit,cfa_factor_map,QV$cfa_sample,
-        setNames(toupper(as.character(QV$items$Response_Type)),as.character(QV$items$Item))),
+      cfa_precision = cfa_precision_bundle_dev332,
       cfa_reliability = safe_df_records(qv_cfa_export_na(cfa_reliability,c('Ordinal_Alpha','Standardized_Cronbach_Alpha','Cronbach_Alpha','McDonalds_Omega','Omega_Latent_Response'))),
       cfa_item_if_deleted = safe_df_records(cfa_item_if_deleted),
       cfa_ave_cr = safe_df_records(cfa_ave_cr),
@@ -1830,8 +1986,11 @@ run_adaptation_original_cfa <- function(input_file) {
 
   cfa_desc_items <- if (!is.null(QV$cfa_retained_items) && length(QV$cfa_retained_items)) as.character(QV$cfa_retained_items) else if (!is.null(QV$cfa_loadings) && is.data.frame(QV$cfa_loadings) && nrow(QV$cfa_loadings)) unique(as.character(QV$cfa_loadings$Item)) else character()
   adaptation_desc <- tryCatch({
-    if (exists("qv_master_item_descriptives_from_sample_ms", mode="function") && !is.null(QV$cfa_sample) && is.data.frame(QV$cfa_sample) && nrow(QV$cfa_sample) && length(cfa_desc_items)) qv_master_item_descriptives_from_sample_ms(QV$cfa_sample, cfa_desc_items) else data.frame()
+    if (exists("qv_master_item_descriptives_from_sample_ms", mode="function") && !is.null(QV$cfa_sample) && is.data.frame(QV$cfa_sample) && nrow(QV$cfa_sample) && length(cfa_desc_items)) qv_master_item_descriptives_from_sample_ms(qval333_scored_sample(QV$cfa_sample), cfa_desc_items) else data.frame()
   }, error=function(e) data.frame())
+  if (is.data.frame(adaptation_desc) && nrow(adaptation_desc) && !("Message" %in% names(adaptation_desc)))
+    adaptation_desc <- tryCatch(qval327_add_item_rest(adaptation_desc, QV$cfa_sample, QV$cfa_loadings), error = function(e) adaptation_desc)
+    adaptation_desc <- qval333_add_range_cols(adaptation_desc, QV$cfa_sample)
 
   # ADAPTATION ESEM sensitivity: use the prespecified CFA item-factor map as the
   # target structure. The canonical NEW ESEM eligibility gate requires EFA state,
@@ -1854,7 +2013,7 @@ run_adaptation_original_cfa <- function(input_file) {
         if(inherits(fit,"error")||!inherits(fit,"lavaan")) stop(if(inherits(fit,"error")) conditionMessage(fit) else "Unknown ESEM estimation failure.")
         fr<-qv_cfa_extract_fit(fit,paste0("Target-rotated ",k0,"-factor ADAPTATION ESEM sensitivity"),length(items0)); if(!isTRUE(fr$Converged[1])) stop("ADAPTATION ESEM did not converge.")
         QV$esem_fit<-fit; QV$esem_fit_summary<-fr; adaptation_esem_loadings<-qv_esem_extract_loadings(fit,items0,targ); adaptation_esem_crossloading_signals<-qv_esem_extract_crossloading_signals(fit,items0,targ); QV$esem_loadings<-adaptation_esem_loadings; QV$esem_crossloading_signals<-adaptation_esem_crossloading_signals
-        adaptation_esem_decision <<- "AVAILABLE — PRESPECIFIED-STRUCTURE SENSITIVITY"
+        adaptation_esem_decision <- "AVAILABLE — PRESPECIFIED-STRUCTURE SENSITIVITY"
         TRUE
       }, error=function(e){ adaptation_esem_error <<- conditionMessage(e); FALSE })
       if(!adaptation_esem_ok) adaptation_esem_decision <- "ESEM COULD NOT BE ESTIMATED"
@@ -1869,6 +2028,9 @@ run_adaptation_original_cfa <- function(input_file) {
     sample_dat=QV$cfa_sample, items=adaptation_esem_items, factor_map=adaptation_esem_factor_map,
     fit_summary=QV$esem_fit_summary, loadings=adaptation_esem_loadings, signals=adaptation_esem_crossloading_signals
   )
+  adaptation_cross_loading_review <- tryCatch(qv355_cross_loading_review(QV$cfa_fit, QV$cfa_loadings, QV$cfa_modification_indices,
+    if (isTRUE(adaptation_esem_ok)) QV$esem_fit else NULL, if (isTRUE(adaptation_esem_ok)) QV$esem_target_info else NULL), error=function(e) data.frame())
+  adaptation_esem_reason <- if (isTRUE(adaptation_esem_ok)) "" else (adaptation_esem_error %||% "ESEM needs at least two factors and six items of one type (all ordinal or all continuous).")
   adaptation_esem_diag_path <- qv_desktop_write_esem_diagnostic(input_file,adaptation_esem_diagnostic,"ADAPTATION_CFA")
 
   cfa_factor_map <- if (!is.null(QV$cfa_loadings) && is.data.frame(QV$cfa_loadings) && nrow(QV$cfa_loadings)) unique(QV$cfa_loadings[,c("Factor","Item"),drop=FALSE]) else data.frame(Factor=character(),Item=character())
@@ -1946,6 +2108,7 @@ run_adaptation_original_cfa <- function(input_file) {
     status,
     payload = list(
       module = "adaptation_original_cfa",
+      participant_quality = qv357_participant_quality_records(),
       diagnostic_report_path = adaptation_diag_path,
       diagnostic_audit = adaptation_diag,
       module_label = "ADAPTATION original-model CFA",
@@ -1968,6 +2131,7 @@ run_adaptation_original_cfa <- function(input_file) {
       esem_diagnostic_audit = adaptation_esem_diagnostic,
       esem_loadings = safe_df_records(adaptation_esem_loadings),
       esem_crossloading_signals = safe_df_records(adaptation_esem_crossloading_signals),
+      cross_loading_review = safe_df_records(adaptation_cross_loading_review), esem_ran = isTRUE(adaptation_esem_ok), esem_not_run_reason = adaptation_esem_reason,
       cfa_precision = qv292_precision_bundle(QV$cfa_fit,cfa_factor_map,QV$cfa_sample,
         setNames(toupper(as.character(QV$items$Response_Type)),as.character(QV$items$Item))),
       cfa_reliability = safe_df_records(qv_cfa_export_na(cfa_reliability,c('Ordinal_Alpha','Standardized_Cronbach_Alpha','Cronbach_Alpha','McDonalds_Omega','Omega_Latent_Response'))),
@@ -4378,8 +4542,20 @@ run_revised_posthoc_cfa_core <- function(input_file) {
     if (isTRUE(researcher_specified_fit_used) && !is.null(QV$cfa_refined_model_syntax) && length(QV$cfa_refined_model_syntax) && nzchar(QV$cfa_refined_model_syntax[1])) {
       QV$cfa_model_syntax <- QV$cfa_refined_model_syntax[1]
     }
-    qv_desktop_progress("stability", "Evaluating repeated-split internal stability of the fixed revised CFA specification.")
+    qv_desktop_progress("stability", "Repeated splits: split 0 of 50.")
+    # dev.340: progress counter for the 50 repeated 50:50 splits. The canonical loop
+    # (18D_revised_posthoc.R) calls qv_revised_posthoc_capture_fit once per half; a
+    # temporary counting wrapper reports progress without changing the canonical code.
+    qv340_orig_capture <- get("qv_revised_posthoc_capture_fit", envir=.GlobalEnv)
+    qv340_calls <- 0L
+    assign("qv_revised_posthoc_capture_fit", function(...) {
+      res <- qv340_orig_capture(...)
+      qv340_calls <<- qv340_calls + 1L
+      if (qv340_calls %% 2L == 0L) try(qv_desktop_progress("stability", paste0("Repeated splits: split ", qv340_calls %/% 2L, " of 50.")), silent=TRUE)
+      res
+    }, envir=.GlobalEnv)
     posthoc_stability_ok <- tryCatch(qv_run_revised_posthoc_stability(), error=function(e){ posthoc_stability_error <<- conditionMessage(e); FALSE })
+    assign("qv_revised_posthoc_capture_fit", qv340_orig_capture, envir=.GlobalEnv)
   }
   posthoc_stability_feasibility <- if(!is.null(QV$revised_posthoc_stability_feasibility) && is.data.frame(QV$revised_posthoc_stability_feasibility)) QV$revised_posthoc_stability_feasibility else data.frame()
   posthoc_model_stability <- if(!is.null(QV$revised_posthoc_model_stability) && is.data.frame(QV$revised_posthoc_model_stability)) QV$revised_posthoc_model_stability else data.frame()
@@ -4387,6 +4563,17 @@ run_revised_posthoc_cfa_core <- function(input_file) {
   posthoc_admissibility_summary <- if(!is.null(QV$revised_posthoc_admissibility_summary) && is.data.frame(QV$revised_posthoc_admissibility_summary)) QV$revised_posthoc_admissibility_summary else data.frame()
 
   posthoc_factor_map <- if (!is.null(QV$revised_posthoc_map) && is.data.frame(QV$revised_posthoc_map) && nrow(QV$revised_posthoc_map)) data.frame(Factor=as.character(QV$revised_posthoc_map$Revised_Factor),Item=as.character(QV$revised_posthoc_map$Item),stringsAsFactors=FALSE) else data.frame(Factor=character(),Item=character())
+  # dev.358: a merged factor is named "F1 + F2" in the revised map, but lavaan fits it as
+  # qv_cfa_safe_name("F1 + F2") = "F1_F2". Model-based statistics (AVE, CR, latent r and their
+  # CIs) are looked up with the fitted name and relabelled back to the revised-map name.
+  ph_safe_map <- posthoc_factor_map
+  if (nrow(ph_safe_map)) ph_safe_map$Factor <- qv_cfa_safe_name(ph_safe_map$Factor)
+  ph_safe_to_display <- if (nrow(posthoc_factor_map)) { u <- unique(as.character(posthoc_factor_map$Factor)); setNames(u, qv_cfa_safe_name(u)) } else character()
+  ph_relabel <- function(x) { x <- as.character(x); y <- unname(ph_safe_to_display[x]); ifelse(is.na(y), x, y) }
+  ph_relabel_records <- function(rec) {
+    if (!is.list(rec)) return(rec)
+    lapply(rec, function(r) { if (is.list(r)) for (nm in intersect(c("Factor","Factor_1","Factor_2"), names(r))) if (length(r[[nm]]) == 1L && !is.na(r[[nm]])) r[[nm]] <- ph_relabel(r[[nm]]); r })
+  }
   posthoc_reliability <- data.frame(); posthoc_item_if_deleted <- data.frame(); posthoc_ave_cr <- data.frame(); posthoc_htmt <- data.frame()
   if (nrow(posthoc_factor_map) && !is.null(QV$cfa_sample) && is.data.frame(QV$cfa_sample) && nrow(QV$cfa_sample)) {
     rel_rows<-list(); del_rows<-list(); ave_rows<-list()
@@ -4399,15 +4586,15 @@ run_revised_posthoc_cfa_core <- function(input_file) {
       a<-qv_fs_alpha(dd); a$raw<-rel$alpha; a$item<-qv_cfa_shared_item_diagnostics(dd); oa<-list(alpha=rel$ordinal_alpha); om<-rel$omega
       rel_rows[[length(rel_rows)+1L]]<-data.frame(Factor=f,N_Items=length(its2),Cronbach_Alpha=round(a$raw,4),Standardized_Cronbach_Alpha=round(rel$standardized_alpha,4),Ordinal_Alpha=round(oa$alpha,4),McDonalds_Omega=round(om,4),Omega_Latent_Response=round(rel$omega_latent,4),Reliability_N=rel$n_complete,Omega_Method=rel$omega_method,stringsAsFactors=FALSE)
       if(is.data.frame(a$item)&&nrow(a$item)){z<-a$item;z$Factor<-f;z$Current_Cronbach_Alpha<-round(a$raw,4);z$Change_if_Deleted<-round(z$Alpha_if_Deleted-a$raw,4);del_rows[[length(del_rows)+1L]]<-z}
-      ld<-QV$cfa_primary_loadings[QV$cfa_primary_loadings$Factor==f & QV$cfa_primary_loadings$Item %in% its2,,drop=FALSE]
+      ld<-QV$cfa_primary_loadings[QV$cfa_primary_loadings$Factor %in% c(f,qv_cfa_safe_name(f)) & QV$cfa_primary_loadings$Item %in% its2,,drop=FALSE]
       x<-suppressWarnings(as.numeric(ld$Standardized_Loading)); x<-x[is.finite(x)]
       # Shared dev.282 model-aware factor coefficients: identical to Manual.
       if(!exists('qv_model_aware_cache',inherits=FALSE)) {
         qv_model_aware_cache <- tryCatch(
-          qv_cfa_shared_model_aware(QV$cfa_fit,posthoc_factor_map),
+          qv_cfa_shared_model_aware(QV$cfa_fit,ph_safe_map),
           error=function(e){ message('QVAL_MODEL_AWARE_UNAVAILABLE: ',conditionMessage(e)); NULL })
       }
-      mr <- if(!is.null(qv_model_aware_cache)) qv_model_aware_cache[[f]] else NULL
+      mr <- if(!is.null(qv_model_aware_cache)) qv_model_aware_cache[[qv_cfa_safe_name(f)]] else NULL
       metric <- function(field) if(!is.null(mr) && length(mr[[field]])==1L && is.finite(mr[[field]])) round(as.numeric(mr[[field]]),4) else NA_real_
       scope <- if(is.null(mr)) 'N/A: model-aware extraction or admissibility failed' else mr$scope
       ave_rows[[length(ave_rows)+1L]]<-data.frame(
@@ -4447,9 +4634,17 @@ run_revised_posthoc_cfa_core <- function(input_file) {
     }
   }
   posthoc_discriminant<-if(!is.null(QV$cfa_factor_correlations)&&is.data.frame(QV$cfa_factor_correlations)&&nrow(QV$cfa_factor_correlations))QV$cfa_factor_correlations else data.frame()
+  if(nrow(posthoc_discriminant)) { posthoc_discriminant$Factor_1 <- ph_relabel(posthoc_discriminant$Factor_1); posthoc_discriminant$Factor_2 <- ph_relabel(posthoc_discriminant$Factor_2) }
   if(nrow(posthoc_discriminant)){if(nrow(posthoc_htmt)){key<-paste(posthoc_htmt$Factor_1,posthoc_htmt$Factor_2,sep="|");keyr<-paste(posthoc_discriminant$Factor_1,posthoc_discriminant$Factor_2,sep="|");posthoc_discriminant$HTMT<-posthoc_htmt$HTMT[match(keyr,key)];posthoc_discriminant$HTMT_Basis<-posthoc_htmt$HTMT_Basis[match(keyr,key)]}else posthoc_discriminant$HTMT<-NA_real_;if(nrow(posthoc_ave_cr)){av<-setNames(posthoc_ave_cr$AVE,posthoc_ave_cr$Factor);posthoc_discriminant$AVE_1<-unname(av[as.character(posthoc_discriminant$Factor_1)]);posthoc_discriminant$AVE_2<-unname(av[as.character(posthoc_discriminant$Factor_2)]);posthoc_discriminant$Sqrt_AVE_1<-sqrt(pmax(posthoc_discriminant$AVE_1,0));posthoc_discriminant$Sqrt_AVE_2<-sqrt(pmax(posthoc_discriminant$AVE_2,0))}}
-  posthoc_discriminant <- qv292_attach_discriminant_ci(posthoc_discriminant,QV$cfa_fit,posthoc_factor_map,QV$cfa_sample,
+  # dev.332: all bootstrap 95% CIs are computed in one visible step (parallel workers).
+  qv_desktop_progress("precision", "Computing bootstrap 95% confidence intervals.")
+  if(nrow(posthoc_discriminant)) { posthoc_discriminant$Factor_1 <- qv_cfa_safe_name(posthoc_discriminant$Factor_1); posthoc_discriminant$Factor_2 <- qv_cfa_safe_name(posthoc_discriminant$Factor_2) }
+  posthoc_discriminant <- qv292_attach_discriminant_ci(posthoc_discriminant,QV$cfa_fit,ph_safe_map,QV$cfa_sample,
     setNames(toupper(as.character(QV$items$Response_Type)),as.character(QV$items$Item)),B=200L,seed=295L)
+  if(nrow(posthoc_discriminant)) { posthoc_discriminant$Factor_1 <- ph_relabel(posthoc_discriminant$Factor_1); posthoc_discriminant$Factor_2 <- ph_relabel(posthoc_discriminant$Factor_2) }
+  posthoc_precision_bundle_dev332 <- qv292_precision_bundle(QV$cfa_fit,ph_safe_map,QV$cfa_sample,
+    setNames(toupper(as.character(QV$items$Response_Type)),as.character(QV$items$Item)))
+  posthoc_precision_bundle_dev332 <- lapply(posthoc_precision_bundle_dev332, ph_relabel_records)
 
   # Ensure Post-hoc residual tables retain the same explicit factor labels used elsewhere.
   # qv_cfa_local_residual_review() may return item-pair evidence without Factor_1/Factor_2
@@ -4565,8 +4760,7 @@ run_revised_posthoc_cfa_core <- function(input_file) {
     modification_indices=safe_df_records(QV$cfa_modification_indices_reporting),
     esem_ok=isTRUE(posthoc_esem_ok), esem_status=posthoc_esem_status, esem_error=posthoc_esem_error, esem_fit_summary=safe_df_records(posthoc_esem_fit_summary), esem_model_admissibility=if(isTRUE(posthoc_esem_ok) && exists("qv307_lavaan_admissibility",mode="function"))qv307_lavaan_admissibility(QV$esem_fit) else list(status="NOT ASSESSED",reason="No converged post-hoc ESEM solution"), esem_loadings=safe_df_records(posthoc_esem_loadings), esem_crossloading_signals=safe_df_records(posthoc_esem_crossloading_signals),
     esem_diagnostic_report_path=posthoc_esem_diag_path, esem_diagnostic_audit=posthoc_esem_diagnostic,
-    cfa_precision=qv292_precision_bundle(QV$cfa_fit,posthoc_factor_map,QV$cfa_sample,
-      setNames(toupper(as.character(QV$items$Response_Type)),as.character(QV$items$Item))),
+    cfa_precision=posthoc_precision_bundle_dev332,
     cfa_reliability=safe_df_records(posthoc_reliability), cfa_item_if_deleted=safe_df_records(posthoc_item_if_deleted), cfa_ave_cr=safe_df_records(posthoc_ave_cr), cfa_discriminant_validity=safe_df_records(posthoc_discriminant),
     repeated_split_ok=isTRUE(posthoc_stability_ok), repeated_split_error=posthoc_stability_error, repeated_split_feasibility=safe_df_records(posthoc_stability_feasibility), repeated_split_model_stability=safe_df_records(posthoc_model_stability), repeated_split_item_stability=safe_df_records(posthoc_item_stability), repeated_split_admissibility=safe_df_records(posthoc_admissibility_summary),
     factor_map=safe_df_records(QV$cfa_factor_map), applied_residual_covariances=safe_df_records(QV$cfa_applied_residual_covariances),

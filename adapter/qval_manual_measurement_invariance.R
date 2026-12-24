@@ -119,6 +119,7 @@ qv_run_manual_measurement_invariance <- function(cfg,df,x,vars,base) {
     if(n_pairs && n_sparse/n_pairs > 0.5) sparsity_warnings<-c(sparsity_warnings,paste0(gv,' / ',g,': ',n_sparse,' of ',n_pairs,' categorical item-pair contingency tables contain empty cells. Ordinal WLSMV may be numerically unstable; this is a diagnostic warning, not a proof of the cause of nonconvergence.'))
   }
 
+  qv_stage('mi.fit_start',list(variables=as.list(keep)))
   ok <- if(length(keep)) tryCatch(if(treatment=='mixed') qv_run_mixed_measurement_invariance(qv_group_equivalence_join(QV$main_scored),keep,vars,QV$final_cfa_model$model,setNames(toupper(declared),vars)) else qv_run_measurement_invariance(),error=function(e){qv_warn(conditionMessage(e));FALSE}) else FALSE
   # DIF is independent item-level evidence: run even if MI did not converge.
   # Canonical DIF routing uses linear regression for Continuous and ordinal
@@ -126,6 +127,7 @@ qv_run_manual_measurement_invariance <- function(cfg,df,x,vars,base) {
   dif_ok <- FALSE
   if(length(keep)) {
     if(treatment=='mixed') qv_install_mixed_dif_category_audit(setNames(toupper(declared),vars))
+    qv_stage('mi.dif_start',list(variables=as.list(keep)))
     dif_ok <- tryCatch(isTRUE(qv_run_dif()),error=function(e){qv_warn(paste0('DIF estimation failed: ',conditionMessage(e)));FALSE})
     if(treatment=='mixed') qv_label_mixed_dif_results(setNames(toupper(declared),vars))
   }

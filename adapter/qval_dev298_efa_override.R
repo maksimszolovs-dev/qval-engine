@@ -253,7 +253,7 @@ qv_run_efa <- function() {
 
   for (nf in candidate_n) {
     fit <- tryCatch(
-      suppressWarnings(psych::fa(R_efa, nfactors = nf, n.obs = n_obs,
+      suppressWarnings(qv366_fa(R_efa, nfactors = nf, n.obs = n_obs,
                                  fm = "minres", rotate = if (nf > 1L) "oblimin" else "none",
                                  SMC = FALSE, residuals = TRUE)),
       error = function(e) e
@@ -280,7 +280,7 @@ qv_run_efa <- function() {
     second_factor <- if (ncol(absL) >= 2L) apply(absL, 1, function(x) order(x, decreasing = TRUE)[2]) else rep(NA_integer_, nrow(absL))
     cross <- primary >= .30 & second >= .30
     weak <- primary < .40
-    low_h2 <- h2 < .30
+    low_h2 <- h2 < .40
     salient_counts <- tabulate(primary_factor[primary >= .40], nbins = nf)
     small_factors <- sum(salient_counts < 3L)
 
@@ -299,10 +299,11 @@ qv_run_efa <- function() {
 
     candidate_rows[[length(candidate_rows) + 1L]] <- data.frame(
       Factors = nf,
-      Converged = TRUE,
+      Converged = if(is.null(fit$qval_convergence$converged)) NA else fit$qval_convergence$converged,
       Admissible = if(exists("qv307_efa_admissibility",mode="function"))qv307_efa_admissibility(fit,L,h2,Phi)$status else "UNKNOWN",
       Admissibility_Reason = if(exists("qv307_efa_admissibility",mode="function"))qv307_efa_admissibility(fit,L,h2,Phi)$reason else "Diagnostic helper unavailable",
       Admissibility_Checks_JSON = if(exists("qv307_efa_admissibility",mode="function"))as.character(jsonlite::toJSON(qv307_efa_admissibility(fit,L,h2,Phi)$checks,auto_unbox=TRUE)) else "[]",
+      Admissibility_Findings_JSON = if(exists("qv307_efa_admissibility",mode="function"))as.character(jsonlite::toJSON(qv307_efa_admissibility(fit,L,h2,Phi)$findings,auto_unbox=TRUE,digits=NA,na="null")) else "[]",
       RMSR = round(rmsr, 4),
       RMSEA = round(rmsea, 4),
       TLI = round(tli, 4),
@@ -311,7 +312,7 @@ qv_run_efa <- function() {
       Low_Communality_lt_30 = sum(low_h2, na.rm = TRUE),
       Factors_with_lt_3_Salient_Items = small_factors,
       Max_Absolute_Factor_Correlation = round(max_phi, 3),
-      Technical_Note = "MINRES with oblique rotation; fit indices are descriptive, not sole retention criteria.",
+      Technical_Note = paste0(fit$qval_convergence$detail, " MINRES with oblique rotation; fit indices are descriptive, not sole retention criteria."),
       stringsAsFactors = FALSE
     )
   }
@@ -427,7 +428,7 @@ qv_run_efa <- function() {
     flags <- character()
     if (item_diag$Weak_Loading_lt_40[i]) flags <- c(flags, "primary loading < .40")
     if (item_diag$Cross_Loading_ge_30[i]) flags <- c(flags, "two loadings >= .30")
-    if (item_diag$Low_Communality_lt_30[i]) flags <- c(flags, "communality < .30")
+    if (item_diag$Low_Communality_lt_30[i]) flags <- c(flags, "communality < .40")
     if (qv_is_adaptation() && item_diag$Provisional_Domain_Mismatch[i]) flags <- c(flags, "primary factor differs from provisional domain mapping")
     if (length(flags)) paste(flags, collapse = "; ") else "No major EFA item-level review trigger."
   }, character(1))
@@ -462,7 +463,7 @@ qv_run_efa <- function() {
   # ---------------------------------------------------------------------------
   # 5. Overall teaching decision
   # ---------------------------------------------------------------------------
-  primary_row <- candidate_summary[candidate_summary$Factors == primary_n & candidate_summary$Converged, , drop = FALSE]
+  primary_row <- candidate_summary[candidate_summary$Factors == primary_n & candidate_summary$Converged %in% TRUE, , drop = FALSE]
   small_factor_n <- if (nrow(primary_row)) primary_row$Factors_with_lt_3_Salient_Items[1] else NA_integer_
   cross_n <- sum(item_diag$Cross_Loading_ge_30, na.rm = TRUE)
   weak_n <- sum(item_diag$Weak_Loading_lt_40, na.rm = TRUE)
@@ -487,7 +488,7 @@ qv_run_efa <- function() {
       "Extraction", "Rotation", "Parallel-analysis iterations", "Parallel-analysis quantile",
       "Parallel-analysis suggested factors", "Candidate solutions fitted",
       "Primary solution used for item diagnostics", "Weak primary loadings < .40",
-      "Cross-loading items (two loadings >= .30)", "Low communalities h2 < .30",
+      "Cross-loading items (two loadings >= .30)", "Low communalities h2 < .40",
       "Factors with <3 salient items (loading >= .40)", "Overall EFA teaching decision"
     ),
     Value = c(

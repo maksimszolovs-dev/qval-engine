@@ -116,8 +116,17 @@ for(i in seq_along(hypotheses)){
   if(is.null(score_cache[[score_name]])) stop(paste0("Hypothesis refers to unavailable finalized score: ",score_name),call.=FALSE)
   if(!ext %in% names(df)) stop(paste0("External variable not found: ",ext),call.=FALSE)
   x<-score_cache[[score_name]]; y<-qv284_numeric(df[[ext]],paste('External variable',ext)); ok<-is.finite(x)&is.finite(y); x<-x[ok]; y<-y[ok]; n<-length(x)
-  assoc_method<-tolower(scalar(h$correlation_method,'Spearman'))
-  if(!assoc_method%in%c('pearson','spearman'))stop('Guided association method must be Pearson or Spearman.',call.=FALSE)
+  # dev.329: "Auto" (Guided default) = predefined distribution rule (qv329_auto_method); Pearson/Spearman = researcher choice.
+  req_method<-tolower(scalar(h$correlation_method,'Auto'))
+  if(!req_method%in%c('pearson','spearman','auto'))stop('Guided association method must be Auto, Pearson or Spearman.',call.=FALSE)
+  if(req_method=='auto'){
+    am<-qv329_auto_method(x,y,paste0("the ",score_name," score"),ext)
+    assoc_method<-am$method; method_selection<-"Automatic (QVal rule)"; method_reason<-am$reason
+  } else {
+    assoc_method<-req_method; method_selection<-"Researcher choice"; method_reason<-paste0(tools::toTitleCase(req_method),", chosen by the researcher.")
+  }
+  alt_method<-if(assoc_method=='pearson')'spearman' else 'pearson'
+  alt_r<-NA_real_; alt_result<-"NOT EVALUATED"
   r<-p<-lo<-hi<-NA_real_; result<-"NOT EVALUATED"; reason<-""
   if(n<30){
     reason<-"Fewer than 30 participants had non-missing values for both variables."
@@ -129,10 +138,16 @@ for(i in seq_along(hypotheses)){
     d_ok<-direction_ok(r,dir)
     mag_ok<-if(vt=="DISCRIMINANT") is.finite(thr)&&abs(r)<abs(thr) else is.finite(thr)&&abs(r)>=abs(thr)
     result<-if(d_ok&&mag_ok) "SUPPORTED" else "NOT SUPPORTED"
+    # dev.329: sensitivity check - the other coefficient, judged by the same point-estimate rule.
+    alt_r<-suppressWarnings(stats::cor(x,y,method=alt_method))
+    if(is.finite(alt_r)){
+      alt_mag<-if(vt=="DISCRIMINANT") is.finite(thr)&&abs(alt_r)<abs(thr) else is.finite(thr)&&abs(alt_r)>=abs(thr)
+      alt_result<-if(direction_ok(alt_r,dir)&&alt_mag) "SUPPORTED" else "NOT SUPPORTED"
+    }
   }
   prec<-precision_flag(r,lo,hi,vt,dir,thr,n)
   rr<-rr+1L
-  rows[[rr]]<-data.frame(Type=if(vt=="DISCRIMINANT")"Discriminant" else "Convergent",Questionnaire_Score=score_name,External_Variable=ext,N=n,Correlation_Method=tools::toTitleCase(assoc_method),Spearman_r=r,CI95_Low=lo,CI95_High=hi,p_value=p,Expected_Direction=if(dir=="ANY")"Any" else tools::toTitleCase(tolower(dir)),Magnitude_Threshold=thr,Hypothesis_Result=result,Precision=prec,Reason=reason,stringsAsFactors=FALSE)
+  rows[[rr]]<-data.frame(Type=if(vt=="DISCRIMINANT")"Discriminant" else "Convergent",Questionnaire_Score=score_name,External_Variable=ext,N=n,Correlation_Method=tools::toTitleCase(assoc_method),Spearman_r=r,CI95_Low=lo,CI95_High=hi,p_value=p,Expected_Direction=if(dir=="ANY")"Any" else tools::toTitleCase(tolower(dir)),Magnitude_Threshold=thr,Hypothesis_Result=result,Precision=prec,Reason=reason,Method_Selection=method_selection,Method_Reason=method_reason,Alternative_Method=tools::toTitleCase(alt_method),Alternative_r=alt_r,Alternative_Result=alt_result,Method_Sensitive=(result!="NOT EVALUATED"&&alt_result!="NOT EVALUATED"&&alt_result!=result),stringsAsFactors=FALSE)
 }
 res_df<-do.call(rbind,rows)
 res_df$Adjusted_p<-rep(NA_real_,nrow(res_df))
@@ -150,5 +165,5 @@ for(fi in seq_along(fams)){
 sum_df<-do.call(rbind,sums)
 structure_rows<-lapply(structure,function(z)list(factor=scalar(z$factor),items=as.list(as.character(unlist(z$items %||% list(),use.names=FALSE)))))
 status<-if(any(res_df$Hypothesis_Result=="NOT EVALUATED"))"REVIEW_REQUIRED" else if(sum_df$Interpretation[sum_df$Evidence_Family=="Overall"]=="SUPPORTED")"SUPPORTED" else "REVIEW_REQUIRED"
-res<-list(schema_version="0.1.0",status=status,module="CONSTRUCT_VALIDITY",module_label="Construct validity",correlation_method="Pearson/Spearman selected per prespecified hypothesis",p_adjustment="Holm within all requested hypotheses",bootstrap_iterations=B,structural_basis=scalar(req$structural_basis,"ORIGINAL_CFA"),structural_basis_label=scalar(req$structural_basis_label,"Original independent CFA"),analysis_sample_n=nrow(df),final_items_n=length(unique(unlist(lapply(structure_rows,function(z)unlist(z$items)),use.names=FALSE))),factors_n=length(structure_rows),structure_snapshot=structure_rows,score_provenance=score_provenance,hypotheses=jsonlite::fromJSON(jsonlite::toJSON(res_df,na="null",dataframe="rows",auto_unbox=TRUE),simplifyVector=FALSE),summary=jsonlite::fromJSON(jsonlite::toJSON(sum_df,na="null",dataframe="rows",auto_unbox=TRUE),simplifyVector=FALSE),safeguards=list(min_pairwise_n=30,strong_caution_below=50,caution_below=100,correlation_method="Pearson/Spearman selected per hypothesis",bootstrap_ci="nonparametric paired bootstrap 95% CI",family_support_rule=">=75% supported; 50-74% partially supported; <50% not supported",p_value_role="reported but not used to determine hypothesis support"))
+res<-list(schema_version="0.1.0",status=status,module="CONSTRUCT_VALIDITY",module_label="Construct validity",correlation_method="Pearson/Spearman per hypothesis: automatic predefined rule (Guided default) or researcher choice",method_rule="Pearson if both variables have >= 11 distinct values, |skewness| <= 1 and no extreme outliers (3*IQR); otherwise Spearman",p_adjustment="Holm within all requested hypotheses",bootstrap_iterations=B,structural_basis=scalar(req$structural_basis,"ORIGINAL_CFA"),structural_basis_label=scalar(req$structural_basis_label,"Original independent CFA"),analysis_sample_n=nrow(df),final_items_n=length(unique(unlist(lapply(structure_rows,function(z)unlist(z$items)),use.names=FALSE))),factors_n=length(structure_rows),structure_snapshot=structure_rows,score_provenance=score_provenance,hypotheses=jsonlite::fromJSON(jsonlite::toJSON(res_df,na="null",dataframe="rows",auto_unbox=TRUE),simplifyVector=FALSE),summary=jsonlite::fromJSON(jsonlite::toJSON(sum_df,na="null",dataframe="rows",auto_unbox=TRUE),simplifyVector=FALSE),safeguards=list(min_pairwise_n=30,strong_caution_below=50,caution_below=100,correlation_method="Pearson/Spearman selected per hypothesis",bootstrap_ci="nonparametric paired bootstrap 95% CI",family_support_rule=">=75% supported; 50-74% partially supported; <50% not supported",p_value_role="reported but not used to determine hypothesis support"))
 jsonlite::write_json(res,result_path,auto_unbox=TRUE,pretty=TRUE,na="null",digits=15)

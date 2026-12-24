@@ -53,6 +53,55 @@ qv_stage <- function(stage, details=list()) {
   .qv_diag$events[[length(.qv_diag$events)+1L]] <- list(
     stage=stage, elapsed_seconds=round(as.numeric(difftime(Sys.time(),.qv_diag$started,units='secs')),3), details=details)
 }
+qv_stage_base <- qv_stage
+qv_stage <- function(stage, details=list()) {
+  qv_stage_base(stage, details)
+  msg <- tryCatch(qv360_stage_message(stage, details), error=function(e) NULL)
+  if (!is.null(msg)) qv_desktop_progress(stage, msg)
+  invisible(NULL)
+}
+# dev.360: live progress for the Manual waiting window. The Desktop host passes a
+# file path in QVAL_PROGRESS_FILE and polls it; each qv_stage() with a plain-English
+# message, and every bootstrap replicate counter (qv332_progress), is written there.
+# Progress output never changes any result.
+qv360_progress_file <- Sys.getenv('QVAL_PROGRESS_FILE', '')
+qv_desktop_progress <- function(stage, message = '') {
+  if (!nzchar(qv360_progress_file)) return(invisible(FALSE))
+  try(jsonlite::write_json(list(stage = stage, message = message), qv360_progress_file, auto_unbox = TRUE), silent = TRUE)
+  invisible(TRUE)
+}
+qv360_stage_message <- function(stage, details) {
+  d <- function(k) { v <- details[[k]]; if (is.null(v) || !length(v)) '' else as.character(v[[1]]) }
+  if (startsWith(stage, 'consistency.construct.')) return(paste0('Construct ', sub('^consistency\\.construct\\.', '', stage), ' finished.'))
+  switch(stage,
+    'input.read_config' = 'Reading the data file.',
+    'input.item_validation_complete' = 'Data checked. Starting the analysis.',
+    'descriptive.advanced.start' = 'Computing item statistics and correlations.',
+    'efa.prepare' = 'Preparing the EFA.',
+    'efa.polychoric_start' = 'Computing polychoric correlations.',
+    'efa.correlation_matrix' = 'Correlation matrix ready.',
+    'efa.retention_start' = 'Parallel analysis: comparing eigenvalues with simulated random data.',
+    'efa.retention_results' = 'Number of factors suggested. Fitting the factor models.',
+    'efa.factor_model_start' = paste0('Fitting the ', d('factors'), '-factor model.'),
+    'cfa.prepare' = 'Preparing the CFA model.',
+    'cfa.estimate' = 'Estimating the CFA model.',
+    'cfa.fit_statistics' = 'Fit indices ready. Checking admissibility.',
+    'cfa.supplementary_start' = 'Computing reliability, AVE/CR, HTMT and ESEM.',
+    'cfa.htmt_polychoric_start' = 'HTMT: computing polychoric correlations.',
+    'cfa.htmt_bootstrap' = 'HTMT confidence intervals finished.',
+    'cfa.esem_fit_statistics' = 'ESEM finished.',
+    'consistency.prepare' = 'Preparing the constructs.',
+    'kg.prepare' = 'Checking the groups.',
+    'kg.assumptions_complete' = paste0('Assumption checks finished: ', d('outcome'), '.'),
+    'kg.outcome_complete' = paste0('Group comparison finished: ', d('outcome'), '.'),
+    'criterion.pair_complete' = paste0('Finished: ', d('score'), ' with ', d('criterion'), '.'),
+    'mi.start' = 'Preparing the groups.',
+    'mi.fit_start' = 'Fitting the invariance models (configural, metric, scalar, strict).',
+    'mi.dif_start' = 'Item DIF: testing each item.',
+    'test_retest.complete' = 'Test-retest results ready.',
+    'longitudinal.start' = 'Matching participants and computing change scores.',
+    NULL)
+}
 qv_warn <- function(message) {
   .qv_diag$warnings[[length(.qv_diag$warnings)+1L]] <- list(
     stage=.qv_diag$stage, message=as.character(message))
@@ -153,6 +202,41 @@ read_data <- function(path, sheet=NULL) {
 }
 
 # Ordinal lavCor route for Manual EFA and ordinal alpha. HTMT uses qv_cfa_shared_htmt_matrix.
+# dev.338: ULSMV (unweighted least squares, mean- and variance-adjusted test) as
+# an alternative to WLSMV for ordinal/mixed Manual CFA and ESEM. Both use the
+# polychoric/polyserial matrix and the same scaled-shifted model test and robust
+# fit indices; ULSMV weights all residual correlations equally, which can be more
+# stable in small samples (Forero, Maydeu-Olivares & Gallardo-Pujol, 2009).
+# The canonical shared fit accepts only ML/MLR/WLSMV, so ULSMV is fitted here
+# with exactly the same lavaan options; everything else is shared.
+qv338_categorical_estimator <- function(estimator) isTRUE(estimator %in% c('WLSMV','ULSMV'))
+qv338_cfa_fit <- function(model, data, estimator, missing, ordered=NULL, scaling='marker', parameterization='delta') {
+  if(!identical(estimator,'ULSMV'))
+    return(qv_cfa_shared_fit(model=model,data=data,estimator=estimator,missing=missing,ordered=ordered,scaling=scaling,parameterization=parameterization))
+  if(is.null(ordered)) stop('ULSMV requires ordered indicators')
+  if(!missing %in% c('listwise','pairwise')) stop('ULSMV supports listwise or pairwise missingness')
+  if(!scaling %in% c('marker','unit')) stop('Unsupported CFA scaling')
+  if(!parameterization %in% c('delta','theta')) stop('Unsupported parameterization')
+  lav_warnings <- character()
+  fit <- withCallingHandlers(
+    lavaan::cfa(model=model, data=data, estimator='ULSMV',
+                ordered=ordered, missing=missing, std.lv=(scaling=='unit'),
+                auto.fix.first=(scaling=='marker'),
+                parameterization=parameterization, warn=TRUE),
+    warning=function(w) {lav_warnings <<- c(lav_warnings, conditionMessage(w)); invokeRestart('muffleWarning')})
+  attr(fit,'qv_cfa_warnings') <- unique(lav_warnings)
+  attr(fit,'qv_cfa_recipe') <- list(estimator='ULSMV',missing=missing,ordered=as.character(ordered),
+    scaling=scaling,parameterization=parameterization,model_syntax=model,
+    lavaan_version=as.character(utils::packageVersion('lavaan')))
+  fit
+}
+# Same test/fit selection as WLSMV (scaled-shifted test primary, robust indices).
+qv338_cfa_fits <- function(fit, variant='auto', estimator=NULL) {
+  m <- qv_cfa_shared_fits(fit, variant=variant, estimator=if(identical(estimator,'ULSMV'))'WLSMV' else estimator)
+  if(identical(estimator,'ULSMV')) m$estimator <- 'ULSMV'
+  m
+}
+
 # Two-stage lavaan estimator; no silent smoothing or Pearson substitution.
 qv_ordinal_cor <- function(data, context='ordinal', missing='listwise', trace=TRUE) {
   if(!requireNamespace('lavaan',quietly=TRUE)) stop('lavaan is required for ordinal correlations.')
@@ -336,17 +420,15 @@ qv_cfa_supplementary <- function(fit,d,vars,ordinal,item_types=NULL,run_esem=FAL
     set.seed(seed_ci)
     zboot <- as.data.frame(d[,allitems,drop=FALSE]); zboot[] <- lapply(zboot,function(z)as.numeric(as.character(z)))
     # All pairwise comparisons use the SAME respondent resample.
-    samples <- matrix(NA_real_,nrow=B,ncol=length(main$discriminant))
-    for(b in seq_len(B)) {
-      ind<-sample.int(nrow(zboot),nrow(zboot),replace=TRUE)
-      zb<-zboot[ind,,drop=FALSE]
-      M<-tryCatch(qv_cfa_shared_htmt_matrix(zb,ordinal=ordinal,item_types=if(!is.null(item_types))item_types[allitems] else NULL),error=function(e)NULL)
-      if(is.null(M)||any(!is.finite(M)))next
-      for(j in seq_along(main$discriminant)) {
-        rr<-main$discriminant[[j]]
-        samples[b,j]<-qv_cfa_shared_htmt(M,membership[[rr$factor1]],membership[[rr$factor2]])
-      }
-    }
+    # dev.353: same route as Guided (dev.332) — lavCor polychoric (same estimand as psych::polychoric,
+    # global thresholds, correct=.5) and all CPU cores. Resamples and seed are unchanged.
+    idx <- lapply(seq_len(B),function(b)sample.int(nrow(zboot),nrow(zboot),replace=TRUE))
+    pairs_df <- data.frame(Factor_1=vapply(main$discriminant,function(r)as.character(r$factor1),''),
+                           Factor_2=vapply(main$discriminant,function(r)as.character(r$factor2),''),stringsAsFactors=FALSE)
+    res_boot <- qv332_boot_map(B,'qv332_worker_htmt',list(d=zboot,idx=idx,ordered=ordinal,
+      types=if(!is.null(item_types))item_types[allitems] else NULL,membership=membership,pairs=pairs_df),'HTMT')
+    samples <- do.call(rbind,lapply(res_boot,function(v) if(is.numeric(v)&&length(v)==nrow(pairs_df)) v else rep(NA_real_,nrow(pairs_df))))
+    if(!is.matrix(samples)) samples <- matrix(samples,nrow=B)
     for(j in seq_along(main$discriminant)) {
       z<-samples[,j]; z<-z[is.finite(z)]; ok<-length(z)
       ci<-if(ok>=ceiling(.8*B))list(lower=unname(stats::quantile(z,.025)),upper=unname(stats::quantile(z,.975)),method='Participant bootstrap percentile 95% CI') else NULL
@@ -387,13 +469,13 @@ qv_cfa_supplementary <- function(fit,d,vars,ordinal,item_types=NULL,run_esem=FAL
         # dev.314: ESEM uses exactly the same estimator-aware test/fit tuple as
         # the CFA it is compared with (shared qv_cfa_shared_fits, same view).
         # Previously ESEM always showed standard CFI/TLI/RMSEA, also for MLR/WLSMV.
-        em <- qv_cfa_shared_fits(ef,variant=if(identical(fit_variant,'both'))'auto' else fit_variant,estimator=estimator)$primary
+        em <- qv338_cfa_fits(ef,variant=if(identical(fit_variant,'both'))'auto' else fit_variant,estimator=estimator)$primary
         etnum <- function(v) if(length(v)==1L&&is.numeric(v)&&is.finite(v))as.numeric(v) else NULL
         main$esem_fit <- list(chisq=etnum(em$chisq),df=etnum(em$df),p=etnum(em$p),
           test_type=em$test_type,fit_type=em$fit_type,
           cfi=etnum(em$cfi),tli=etnum(em$tli),rmsea=etnum(em$rmsea),
           rmsea_ci_lower=etnum(em$rmsea_ci_lower),rmsea_ci_upper=etnum(em$rmsea_ci_upper),srmr=etnum(em$srmr))
-        if(estimator=='WLSMV' && (is.null(main$esem_fit$chisq)||is.null(main$esem_fit$df)||is.null(main$esem_fit$p))) {
+        if(qv338_categorical_estimator(estimator) && (is.null(main$esem_fit$chisq)||is.null(main$esem_fit$df)||is.null(main$esem_fit$p))) {
           main$esem_fit$chisq<-NULL;main$esem_fit$df<-NULL;main$esem_fit$p<-NULL
           qv_metric('esem.fit_test','Unavailable','Scaled-shifted ESEM chi-square, df and p must be jointly available')
         }
@@ -580,7 +662,7 @@ qv_kg_variance_test <- function(y,g,center) {
   a<-tryCatch(summary(stats::aov(z~g))[[1L]],error=function(e)NULL)
   if(is.null(a))return(list(status='Unavailable',method=center))
   F<-as.numeric(a[1,'F value']);P<-as.numeric(a[1,'Pr(>F)'])
-  list(status=if(is.finite(F)&&is.finite(P))'Available' else 'Unavailable',method=if(center=='median')'Brown-Forsythe (median-centred Levene)' else 'Levene (mean-centred)',statistic=if(is.finite(F))F else NULL,df1=as.numeric(a[1,'Df']),df2=as.numeric(a[2,'Df']),p=if(is.finite(P))P else NULL)
+  list(status=if(is.finite(F)&&is.finite(P))'Available' else 'Unavailable',method=if(center=='median')'Brown-Forsythe (median-centered Levene)' else 'Levene (mean-centered)',statistic=if(is.finite(F))F else NULL,df1=as.numeric(a[1,'Df']),df2=as.numeric(a[2,'Df']),p=if(is.finite(P))P else NULL)
 }
 qv_kg_omega2 <- function(y,g){
   groups<-split(y,g);k<-length(groups);N<-length(y)
@@ -891,6 +973,54 @@ qv_run_manual_known_groups <- function(cfg,df,x,vars,base) {
 source(file.path(.qv_manual_adapter_dir,"qval_manual_measurement_invariance.R"),local=.GlobalEnv)
 source(file.path(.qv_manual_adapter_dir,"qval_manual_longitudinal.R"),local=.GlobalEnv)
 
+# dev.351 helpers -----------------------------------------------------------
+qv351_skew <- function(v) {
+  v<-v[is.finite(v)]; n<-length(v)
+  if(n<3L) return(NULL); s<-stats::sd(v); if(!is.finite(s)||s<=0) return(NULL)
+  m2<-mean((v-mean(v))^2); m3<-mean((v-mean(v))^3); g1<-m3/m2^1.5
+  as.numeric(g1*sqrt(n*(n-1))/(n-2))
+}
+qv351_kurt <- function(v) {
+  v<-v[is.finite(v)]; n<-length(v)
+  if(n<4L) return(NULL); s<-stats::sd(v); if(!is.finite(s)||s<=0) return(NULL)
+  m2<-mean((v-mean(v))^2); m4<-mean((v-mean(v))^4); g2<-m4/m2^2-3
+  as.numeric(((n+1)*g2+6)*(n-1)/((n-2)*(n-3)))
+}
+# Odd-even split half with Spearman-Brown step-up on complete cases (item order as selected).
+qv351_split_half <- function(z) {
+  z<-as.matrix(z); k<-ncol(z)
+  if(k<2L||nrow(z)<3L) return(NULL)
+  odd<-seq(1L,k,by=2L); even<-seq(2L,k,by=2L)
+  a<-rowSums(z[,odd,drop=FALSE]); b<-rowSums(z[,even,drop=FALSE])
+  if(stats::sd(a)<=0||stats::sd(b)<=0) return(NULL)
+  r<-stats::cor(a,b); if(!is.finite(r)) return(NULL)
+  list(r_halves=as.numeric(r),spearman_brown=as.numeric(2*r/(1+r)),half_1=as.list(colnames(z)[odd]),half_2=as.list(colnames(z)[even]),n=nrow(z))
+}
+
+# dev.353: one consistency bootstrap replicate, run on the shared worker pool (all CPU cores).
+# Same coefficients as the serial dev.351 code: alpha (observed covariance), ordinal alpha
+# (lavCor two-step polychoric, listwise) and the shared observed-total-score omega.
+qv332_worker_consistency353 <- function(b, job) {
+  zz <- job$z[job$idx[[b]],,drop=FALSE]
+  out <- c(alpha=NA_real_,ordinal_alpha=NA_real_,omega=NA_real_)
+  k <- ncol(zz)
+  S <- tryCatch(stats::cov(as.matrix(zz)),error=function(e)NULL)
+  if(k>=2L && nrow(zz)>=3L && !is.null(S) && all(is.finite(S)) && sum(S)>0) out['alpha'] <- k/(k-1)*(1-sum(diag(S))/sum(S))
+  if(isTRUE(job$ordinal_ok) && k>=2L && nrow(zz)>k+1L) {
+    R <- tryCatch({
+      d <- as.data.frame(zz)
+      for(nm in names(d)) { v <- suppressWarnings(as.numeric(as.character(d[[nm]]))); obs <- sort(unique(v[is.finite(v)]))
+        if(length(obs)<2L||length(obs)>10L) stop('categories'); d[[nm]] <- ordered(v,levels=obs) }
+      M <- as.matrix(lavaan::lavCor(d,ordered=names(d),missing='listwise',estimator='two.step',se='none',test='none',cor.smooth=FALSE,output='cor'))
+      if(!identical(dim(M),c(k,k))||any(!is.finite(M))) stop('invalid'); M
+    },error=function(e)NULL)
+    if(!is.null(R) && sum(R)>0) out['ordinal_alpha'] <- k/(k-1)*(1-k/sum(R))
+  }
+  r <- tryCatch(qv_cfa_shared_construct_reliability(as.data.frame(zz),item_types=job$types),error=function(e)NULL)
+  if(!is.null(r) && length(r$omega)==1L && is.finite(r$omega)) out['omega'] <- as.numeric(r$omega)
+  out
+}
+
 run <- function() {
   qv_stage('input.read_config')
   cfg<-jsonlite::fromJSON(arg('--config'),simplifyVector=FALSE)
@@ -945,6 +1075,13 @@ run <- function() {
       'MISSING_ID','Participant ID is blank; assign an ID or correct the source record.')
     # Duplicate IDs may be intentional in long-format T1/T2 datasets.
     # Do not flag as blocking until a Time variable has been specified.
+  }
+  # dev.357: QVal names factors F1, F2, ... (Factor_1, ...). An item with such a name collides with a factor
+  # name inside the lavaan model ("latent variable names collide") and the CFA cannot be estimated.
+  if(isTRUE(cfg$validation_only)) for(nm in vars) if(grepl('^(F|Factor_)[0-9]+$',nm,ignore.case=TRUE)) {
+    validation_issues[[length(validation_issues)+1L]]<-list(
+      excel_row=NULL,data_row=NULL,participant_id=NULL,variable=nm,value=NULL,issue_type='INVALID_SETUP',
+      explanation=sprintf('The item name %s is also a factor name in QVal (factors are called F1, F2, ...). The CFA cannot run with this name. Rename the column in your file (for example, %s_item or Q_%s) and import it again.',nm,nm,nm))
   }
   for(j in seq_along(vars)) {
     nm<-vars[[j]]; m<-meta[[nm]]
@@ -1056,6 +1193,18 @@ run <- function() {
       }
     }
   }
+  # dev.347: name repeated participant IDs on Home (Guided later stops on them with a general message).
+  if(isTRUE(cfg$validation_only) && length(cfg$id_column)==1L && !is.na(cfg$id_column) && nzchar(cfg$id_column) && cfg$id_column %in% names(df)) {
+    idv<-trimws(as.character(df[[cfg$id_column]])); idv<-idv[!is.na(idv)&nzchar(idv)]
+    tab<-table(idv); rep_ids<-tab[tab>1L]
+    if(length(rep_ids)) {
+      shown<-head(names(rep_ids),10L)
+      home_warnings<-c(list(list(level='Elevated',variable=cfg$id_column,finding='Repeated participant ID',
+        details=sprintf('%d ID value(s) appear more than once: %s%s.',length(rep_ids),
+          paste(sprintf('%s (%d times)',shown,as.integer(rep_ids[shown])),collapse=', '),if(length(rep_ids)>10L)', ...' else ''),
+        recommendation='Guided needs one row per participant. If a row was entered twice, delete the copy in Data view. Repeated IDs are expected only in long-format files with several time points.')),home_warnings)
+    }
+  }
   home_warning_summary<-list(count=length(home_warnings),checked_items=length(vars),
     checked_participants=nrow(df),method='Exploratory item-level preflight; not a model-specific CFA/EFA diagnostic.')
   if(length(validation_issues)) {
@@ -1091,7 +1240,9 @@ run <- function() {
          min=if(length(good)) min(good) else NULL,max=if(length(good)) max(good) else NULL,
          floor_pct=if(length(good)&&is.finite(lo)) 100*mean(good==lo) else NULL,
          ceiling_pct=if(length(good)&&is.finite(hi)) 100*mean(good==hi) else NULL,
-         unique_n=length(unique(good)))
+         unique_n=length(unique(good)),
+         # dev.351: sample-adjusted skewness G1 and excess kurtosis G2 (SPSS/SAS definitions).
+         skewness=qv351_skew(good),kurtosis=qv351_kurt(good))
   })
   base<-list(status='SUPPORTED',module=module,source_sheet=attr(df,'source_sheet'),n_total=n,variables=as.list(vars),
              item_statistics=item_stats,item_metadata=item_checks,method='Complete raw responses; declared missing codes and reverse-scoring applied.')
@@ -1106,26 +1257,35 @@ run <- function() {
     allowed<-c('item_rest','inter_item','mean_inter_item','redundancy','discrimination','categories','item_review')
     if(length(setdiff(requested,allowed))) fail('Unsupported descriptive advanced metric.')
     if(length(requested)) {
-      mode<-if(identical(adv$correlation,'spearman'))'spearman' else 'pearson'
+      mode<-if(identical(adv$correlation,'spearman'))'spearman' else if(identical(adv$correlation,'polychoric'))'polychoric' else 'pearson'
+      # dev.351: polychoric inter-item matrix (psych, pairwise, same engine as EFA). Item-rest r stays Pearson.
+      poly_R<-NULL
+      if(mode=='polychoric') {
+        if(!all(vapply(vars,function(v)as.character(meta[[v]]$response_type)%in%c('Ordinal','Binary'),logical(1)))) fail('Polychoric correlations need every selected item declared Ordinal or Binary.')
+        if(length(vars)<2L) fail('Polychoric correlations need at least two items.')
+        poly_R<-tryCatch(qv_efa_shared_cor(x,vapply(vars,function(v)tolower(as.character(meta[[v]]$response_type)),character(1)),method='polychoric',missing='pairwise')$matrix,
+          error=function(e) fail(paste('Polychoric correlations could not be estimated:',conditionMessage(e))))
+        dimnames(poly_R)<-list(vars,vars)
+      }
       redundancy_limit<-suppressWarnings(as.numeric(adv$redundancy_threshold))
       if(length(redundancy_limit)!=1L||!is.finite(redundancy_limit)||redundancy_limit<=0||redundancy_limit>1) redundancy_limit<-0.85
       rest_limit<-suppressWarnings(as.numeric(adv$item_rest_threshold))
       if(length(rest_limit)!=1L||!is.finite(rest_limit)||rest_limit< -1||rest_limit>1) rest_limit<-0.30
       qv_stage('descriptive.advanced.start',list(metrics=as.list(requested),correlation=mode))
-      adv_out<-list(correlation=mode,requested=as.list(requested),warnings=list(),
+      adv_out<-list(correlation=mode,item_rest_method=if(mode=='spearman')'spearman' else 'pearson',requested=as.list(requested),warnings=list(),
                     thresholds=list(redundancy=redundancy_limit,item_rest=rest_limit))
       safely<-function(expr)tryCatch(expr,error=function(e){adv_out$warnings[[length(adv_out$warnings)+1L]]<<-conditionMessage(e);NULL})
       make_r<-function(a,b) {
         pair<-is.finite(a)&is.finite(b)
         if(sum(pair)<3L||stats::sd(a[pair])==0||stats::sd(b[pair])==0)return(NULL)
-        v<-suppressWarnings(stats::cor(a[pair],b[pair],method=mode))
+        v<-suppressWarnings(stats::cor(a[pair],b[pair],method=if(mode=='polychoric')'pearson' else mode))
         if(is.finite(v))as.numeric(v) else NULL
       }
       want_corr<-any(c('inter_item','mean_inter_item','redundancy','item_review') %in% requested)
       if(want_corr) {
         pairs<-list()
         if(length(vars)>1L)for(i in seq_len(length(vars)-1L))for(j in (i+1L):length(vars)) {
-          v<-make_r(x[,i],x[,j]); np<-sum(is.finite(x[,i])&is.finite(x[,j]))
+          v<-if(!is.null(poly_R)){pv<-poly_R[i,j];if(is.finite(pv))as.numeric(pv) else NULL} else make_r(x[,i],x[,j]); np<-sum(is.finite(x[,i])&is.finite(x[,j]))
           pairs[[length(pairs)+1L]]<-list(item_1=vars[[i]],item_2=vars[[j]],r=v,n=np)
         }
         usable<-vapply(pairs,function(z)if(is.null(z$r))NA_real_ else z$r,numeric(1))
@@ -1203,9 +1363,10 @@ run <- function() {
     ci_level<-if(is.null(uncertainty$level))0.95 else as.numeric(uncertainty$level)
     ci_B<-if(is.null(uncertainty$replicates))200L else as.integer(uncertainty$replicates)
     ci_seed<-if(is.null(uncertainty$seed))2026L else as.integer(uncertainty$seed)
-    if(ci_enabled && (length(ci_level)!=1L||!is.finite(ci_level)||ci_level<=0.5||ci_level>=1 ||
-      length(ci_B)!=1L||is.na(ci_B)||ci_B<200L||ci_B>5000L ||
-      length(ci_seed)!=1L||is.na(ci_seed)))fail('Invalid bootstrap CI configuration: level (0.5,1), replicates 200–5000 and a finite integer seed required.')
+    # build 366: the CI for alpha is always computed (percentile bootstrap, at least 1000 resamples, fast);
+    # the CIs for ordinal alpha and omega stay optional because every resample refits a model.
+    if(length(ci_level)!=1L||!is.finite(ci_level)||ci_level<=0.5||ci_level>=1||length(ci_seed)!=1L||is.na(ci_seed)||
+      (ci_enabled && (length(ci_B)!=1L||is.na(ci_B)||ci_B<200L||ci_B>5000L)))fail('Invalid bootstrap CI configuration: level (0.5,1), replicates 200–5000 and a finite integer seed required.')
     qv_stage('consistency.prepare')
     factor_map <- cfg$consistency$factor_map
     if(is.null(factor_map) || length(factor_map)!=length(vars)) fail('Assign each selected item to a construct.')
@@ -1240,29 +1401,32 @@ run <- function() {
       safe_num(k/(k-1)*(1-k/sum(R)))
     }
     ci_eval<-function(z,fac,ordinal_ok) {
-      if(!ci_enabled)return(NULL)
       # Preserve global RNG state and deterministic construct-local streams.
       had_seed<-exists('.Random.seed',envir=.GlobalEnv,inherits=FALSE)
       if(had_seed) old_seed<-get('.Random.seed',envir=.GlobalEnv)
       on.exit({if(had_seed)assign('.Random.seed',old_seed,envir=.GlobalEnv) else if(exists('.Random.seed',envir=.GlobalEnv,inherits=FALSE))rm('.Random.seed',envir=.GlobalEnv)},add=TRUE)
       set.seed(ci_seed+match(fac,names(groups))-1L)
-      coefs<-c('alpha','ordinal_alpha','omega')
-      reps<-matrix(NA_real_,nrow=ci_B,ncol=length(coefs),dimnames=list(NULL,coefs))
-      for(b in seq_len(ci_B)) {
-        zz<-z[sample.int(nrow(z),nrow(z),replace=TRUE),,drop=FALSE]
-        reps[b,'alpha']<-if(is.null(v<-alpha_for(zz)))NA_real_ else v
-        if(ordinal_ok)reps[b,'ordinal_alpha']<-if(is.null(v<-ordinal_for(zz,fac)))NA_real_ else v
-        reps[b,'omega']<-if(is.null(v<-omega_for(zz)))NA_real_ else v
+      n_alpha<-if(ci_enabled) max(1000L,ci_B) else 1000L
+      reps<-list()
+      # dev.353: same resamples as before (same seed and order), computed on all CPU cores.
+      idx<-lapply(seq_len(n_alpha),function(b)sample.int(nrow(z),nrow(z),replace=TRUE))
+      zm<-as.matrix(z)
+      reps$alpha<-vapply(idx,function(i){a<-alpha_for(zm[i,,drop=FALSE]);if(is.null(a))NA_real_ else a},numeric(1))
+      if(ci_enabled) {
+      boot<-qv332_boot_map(ci_B,'qv332_worker_consistency353',list(z=as.data.frame(z),idx=idx[seq_len(ci_B)],ordinal_ok=ordinal_ok,types=rel_types(as.data.frame(z))),paste('Bootstrap',fac))
+      bm<-t(vapply(boot,function(v) if(is.numeric(v)&&length(v)==3L) as.numeric(v) else rep(NA_real_,3L),numeric(3)))
+      if(ordinal_ok) reps$ordinal_alpha<-bm[,2L]
+      reps$omega<-bm[,3L]
       }
       result<-list(); tails<-c((1-ci_level)/2,1-(1-ci_level)/2)
-      for(key in coefs) {
-        good<-reps[,key][is.finite(reps[,key])]
+      for(key in names(reps)) {
+        good<-reps[[key]][is.finite(reps[[key]])]; n_req<-length(reps[[key]])
         success<-length(good)
         result[[key]]<-list(method='Percentile nonparametric bootstrap',level=ci_level,
-          requested=ci_B,successful=success,failed=ci_B-success,seed=ci_seed+match(fac,names(groups))-1L,
-          lower=if(success>=ceiling(ci_B*0.80))as.numeric(stats::quantile(good,tails[[1]],names=FALSE)) else NULL,
-          upper=if(success>=ceiling(ci_B*0.80))as.numeric(stats::quantile(good,tails[[2]],names=FALSE)) else NULL,
-          status=if(success>=ceiling(ci_B*0.80))'Available' else 'Insufficient successful bootstrap replicates')
+          requested=n_req,successful=success,failed=n_req-success,seed=ci_seed+match(fac,names(groups))-1L,
+          lower=if(success>=ceiling(n_req*0.80))as.numeric(stats::quantile(good,tails[[1]],names=FALSE)) else NULL,
+          upper=if(success>=ceiling(n_req*0.80))as.numeric(stats::quantile(good,tails[[2]],names=FALSE)) else NULL,
+          status=if(success>=ceiling(n_req*0.80))'Available' else 'Insufficient successful bootstrap replicates')
       }
       result
     }
@@ -1284,11 +1448,17 @@ run <- function() {
       omega_latent<-if(is.null(rel_main)) NULL else safe_num(rel_main$omega_latent)
       if(!is.null(rel_main) && identical(rel_main$omega_scale,'not defined for mixed indicator types')) warnings<-c(warnings,'Observed-score omega is not defined for mixed continuous/categorical items; latent-scale omega is reported instead.')
       if(k<3L) warnings<-c(warnings,'Omega requires at least three indicators in this implementation.')
-      ci<-if(ci_enabled&&n_eff>=8L)ci_eval(xx,fac,ordinal_ok) else NULL
-      if(ci_enabled&&is.null(ci))warnings<-c(warnings,'Bootstrap CI requires at least eight complete responses.')
+      ci<-if(n_eff>=8L)ci_eval(xx,fac,ordinal_ok) else NULL
+      if(is.null(ci))warnings<-c(warnings,'Bootstrap CI requires at least eight complete responses.')
       if(!is.null(ci))for(key in names(ci))if(ci[[key]]$status!='Available')
         warnings<-c(warnings,paste(key,'CI unavailable:',ci[[key]]$status))
-      constr[[length(constr)+1L]]<-list(factor=fac,n_items=k,n=n_eff,alpha=a,ordinal_alpha=ao,omega=omega,omega_latent=omega_latent,omega_method=if(is.null(rel_main))NULL else rel_main$omega_method,confidence_intervals=ci,
+      # dev.351: odd-even split half, SEM of the sum score.
+      total_sd<-if(n_eff>=3L) stats::sd(rowSums(xx)) else NA_real_
+      sem_of<-function(rel) if(!is.null(rel)&&is.finite(rel)&&rel<=1&&is.finite(total_sd)) as.numeric(total_sd*sqrt(max(0,1-rel))) else NULL
+      precision<-list(split_half=qv351_split_half(xx),
+        sum_mean=if(n_eff>=1L)mean(rowSums(xx)) else NULL,sum_sd=if(is.finite(total_sd))total_sd else NULL,
+        sem_alpha=sem_of(a),sem_omega=sem_of(omega))
+      constr[[length(constr)+1L]]<-list(factor=fac,n_items=k,n=n_eff,alpha=a,ordinal_alpha=ao,omega=omega,omega_latent=omega_latent,omega_method=if(is.null(rel_main))NULL else rel_main$omega_method,confidence_intervals=ci,precision=precision,
         warning=if(length(warnings))paste(unique(warnings),collapse='; ') else NULL)
       for(item in it) {
         reduced<-xx[,setdiff(it,item),drop=FALSE]
@@ -1297,7 +1467,7 @@ run <- function() {
       qv_stage(paste0('consistency.construct.',fac),list(items=it,n=n_eff,alpha=a,ordinal_alpha=ao,omega=omega,warnings=as.list(warnings)))
     }
     result<-base;result$consistency<-list(constructs=constr,if_deleted=deleted)
-    result$method<-'Constructwise observed-score alpha; polychoric ordinal alpha (latent-response scale); omega of the observed total score from a one-factor CFA (McDonald omega total for continuous items, categorical omega of Green & Yang 2009 for ordinal/binary items), plus standardized latent-scale omega; complete cases; optional percentile bootstrap CIs with full re-estimation.'
+    result$method<-'Constructwise observed-score alpha; polychoric ordinal alpha (latent-response scale); omega of the observed total score from a one-factor CFA (McDonald omega total for continuous items, categorical omega of Green & Yang 2009 for ordinal/binary items), plus standardized latent-scale omega; complete cases; percentile bootstrap CI for alpha; optional percentile bootstrap CIs for ordinal alpha and omega with full re-estimation.'
     return(result)
   }
   if(module=='cfa') {
@@ -1322,12 +1492,12 @@ run <- function() {
     if(!length(lines) || any(!grepl('^[A-Za-z][A-Za-z0-9_.]*\\s*(=~|~~)\\s*[A-Za-z0-9_.+* -]+$',lines,perl=TRUE)))
       fail('CFA syntax must contain only supported measurement (=~) and covariance (~~) statements. No free R expressions are permitted.')
     estimator<-as.character(cfa$estimator)
-    if(!estimator %in% c('ML','MLR','WLSMV')) fail('Unsupported CFA estimator.')
+    if(!estimator %in% c('ML','MLR','WLSMV','ULSMV')) fail('Unsupported CFA estimator.')
     treat<-as.character(cfa$indicator_treatment)
     if(!treat %in% c('continuous','ordinal','mixed')) fail('Invalid CFA indicator treatment.')
     miss<-as.character(cfa$missing)
-    if(treat=='continuous' && estimator=='WLSMV') fail('WLSMV is reserved for ordinal-indicator CFA in this first release.')
-    if(treat!='continuous' && estimator!='WLSMV') fail('Categorical threshold CFA requires WLSMV in this first release; use continuous treatment explicitly for ML/MLR.')
+    if(treat=='continuous' && qv338_categorical_estimator(estimator)) fail('WLSMV and ULSMV are reserved for ordinal-indicator CFA.')
+    if(treat!='continuous' && !qv338_categorical_estimator(estimator)) fail('Categorical threshold CFA requires WLSMV or ULSMV; use continuous treatment explicitly for ML/MLR.')
     if(treat!='continuous' && miss!='pairwise' && miss!='listwise') fail('Ordinal CFA supports listwise or pairwise missingness.')
     if(treat=='continuous' && !miss %in% c('fiml','listwise')) fail('Continuous ML-family CFA supports FIML or listwise missingness.')
     scale <- as.character(cfa$scaling)
@@ -1356,14 +1526,14 @@ run <- function() {
       }
     }
     qv_stage('cfa.estimate',list(estimator=estimator,indicator_treatment=treat,missing=miss,n=n_eff,items=length(vars),model_syntax=model))
-    fit <- tryCatch(qv_cfa_shared_fit(model=model,data=d,estimator=estimator,
+    fit <- tryCatch(qv338_cfa_fit(model=model,data=d,estimator=estimator,
                     ordered=if(treat!='continuous')categorical_items else NULL,
                     missing=miss,scaling=scale,parameterization=if(treat!='continuous')parameter else 'delta'),
                     error=function(e) fail(paste('CFA estimation failed:',conditionMessage(e))))
     variant <- if(is.null(cfa$fit_variant)) 'auto' else as.character(cfa$fit_variant)
     if(!variant %in% c('auto','standard','robust','both')) fail('CFA fit variant must be auto, standard, robust or both.')
     # WLSMV's adjusted test remains primary even in the standard display.
-    measures <- qv_cfa_shared_fits(fit, variant=if(variant=='both')'auto' else variant,estimator=estimator)
+    measures <- qv338_cfa_fits(fit, variant=if(variant=='both')'auto' else variant,estimator=estimator)
     converged <- isTRUE(lavaan::lavInspect(fit,'converged'))
     qv_stage('cfa.fit_finished',list(converged=converged))
     lav_tests <- tryCatch(lavaan::lavInspect(fit,'test'),error=function(e)list(error=conditionMessage(e)))
@@ -1418,6 +1588,27 @@ run <- function() {
       if(!length(its))return(NULL)
       data.frame(Factor=fac,Item=its,stringsAsFactors=FALSE)
     }))
+    # dev.351: AIC/BIC (likelihood-based estimators only), loading MIs, residual correlations.
+    info <- if(estimator %in% c('ML','MLR')) list(aic=safe_fit('aic'),bic=safe_fit('bic'),sabic=safe_fit('bic2'),loglik=safe_fit('logl'),npar=safe_fit('npar')) else
+      list(aic=NULL,bic=NULL,sabic=NULL,loglik=NULL,npar=safe_fit('npar'),reason=paste(paste0('AIC and BIC need a likelihood; they are not defined for ',estimator,'.')))
+    load_mi <- list()
+    mi_all <- tryCatch(lavaan::modindices(fit),error=function(e)NULL)
+    if(!is.null(mi_all) && nrow(mi_all)) {
+      lv_names <- tryCatch(lavaan::lavNames(fit,'lv'),error=function(e)character())
+      lm <- mi_all[mi_all$op=='=~' & mi_all$lhs %in% lv_names & mi_all$rhs %in% vars & is.finite(mi_all$mi),,drop=FALSE]
+      lm <- lm[order(-lm$mi),,drop=FALSE]
+      load_mi <- lapply(seq_len(nrow(lm)),function(j){z<-lm[j,,drop=FALSE];list(factor=as.character(z$lhs),item=as.character(z$rhs),mi=as_nullable(z$mi),epc=as_nullable(z$epc),sepc=as_nullable(z$sepc.all))})
+    }
+    resid_cor <- NULL
+    if(converged) {
+      rr <- tryCatch(lavaan::lavResiduals(fit,type='cor',summary=FALSE),error=function(e)NULL)
+      rm <- if(is.list(rr)) rr$cov else NULL
+      if(is.matrix(rm) && all(rownames(rm) %in% vars)) {
+        ord <- intersect(vars,rownames(rm)); rm <- rm[ord,ord,drop=FALSE]
+        resid_cor <- list(items=as.list(ord),matrix=lapply(seq_len(ncol(rm)),function(j) as.list(as.numeric(rm[,j]))),
+          type='Correlation residuals (observed minus model-implied correlations; lavaan::lavResiduals type = "cor")')
+      }
+    }
     precision <- list(residuals=list(),reliability_ci=list(),ave_cr_ci=list())
     if(converged && is.data.frame(precision_map) && nrow(precision_map)){
       precision$residuals <- qv292_residuals(fit,precision_map)
@@ -1434,7 +1625,8 @@ run <- function() {
                      indicator_types=as.list(item_types),effective_indicator_types=as.list(effective_types),
                      ordered_indicators=as.list(if(treat=='continuous')character() else categorical_items),
                      applied_recipe=attr(fit,'qv_cfa_recipe'),
-                     fit=fm,parameters=rows,warnings=as.list(warnings),supplementary=supplementary,precision=precision)
+                     fit=fm,parameters=rows,warnings=as.list(warnings),supplementary=supplementary,precision=precision,
+                     information_criteria=info,loading_modification_indices=load_mi,residual_correlations=resid_cor)
     result$method<-paste('Independent Manual CFA via lavaan::cfa;',estimator,treat,miss)
     return(result)
   }
@@ -1460,13 +1652,17 @@ run <- function() {
     if(correlation=='mixed' && !(any(declared_types=='continuous') && any(declared_types!='continuous')))
       fail('Mixed correlations require a combination of continuous and categorical items. Auto selects polychoric or tetrachoric for all-categorical items.')
     if(!extraction %in% c('minres','pa','ml','uls')) fail('Unsupported EFA extraction.')
-    if(!rotation %in% c('none','oblimin','promax','varimax')) fail('Unsupported EFA rotation.')
+    # dev.351: geomin (oblique, GPArotation geominQ) and quartimin added.
+    if(!rotation %in% c('none','oblimin','promax','varimax','geominQ','quartimin')) fail('Unsupported EFA rotation.')
+    if(rotation %in% c('geominQ','quartimin') && !requireNamespace('GPArotation',quietly=TRUE)) fail('Geomin and quartimin rotation need the GPArotation R package.')
     if(!missing %in% c('listwise','pairwise')) fail('Unsupported missing-data strategy.')
     if(!retention %in% c('fixed','parallel','map','eigenvalue')) fail('Unsupported factor retention method.')
     if(correlation %in% c('polychoric','tetrachoric') && any(vapply(vars,function(v) identical(meta[[v]]$response_type,'Continuous'),logical(1)))) fail('Polychoric/tetrachoric EFA requires exclusively ordinal/binary indicators.')
     if(correlation=='tetrachoric' && any(!vapply(vars,function(v) identical(meta[[v]]$response_type,'Binary'),logical(1)))) fail('Tetrachoric EFA requires every selected indicator to be declared Binary.')
     if(length(vars)<3) fail('EFA requires at least three items.')
-    if(retention=='fixed' && (length(counts)!=1L || anyNA(counts) || any(counts<1L|counts>=length(vars)))) fail('Invalid fixed EFA factor count.')
+    # dev.351: up to three fixed factor counts can be fitted side by side for comparison.
+    if(retention=='fixed') counts<-unique(counts)
+    if(retention=='fixed' && (length(counts)<1L || length(counts)>3L || anyNA(counts) || any(counts<1L|counts>=length(vars)))) fail('Invalid fixed EFA factor count: give one to three numbers between 1 and items - 1.')
     niter<-as.integer(cfg_efa$iterations)
     seed<-as.integer(cfg_efa$seed)
     if(length(niter)!=1L||is.na(niter)||niter<100L||niter>5000L) fail('Parallel analysis iterations must be between 100 and 5000.')
@@ -1600,17 +1796,18 @@ run <- function() {
     } else if(retention=='eigenvalue') {
       counts <- diagnostics$eigenvalue$suggested_factors
     }
-    if(length(counts)!=1L || is.na(counts) || counts<1L || counts>=length(vars)) {
+    if(length(counts)<1L || (retention!='fixed' && length(counts)!=1L) || anyNA(counts) || any(counts<1L) || any(counts>=length(vars))) {
       base$status<-'REVIEW_REQUIRED'
       base$models<-list()
-      base$retention_evidence$warning<-paste('Retention selected',counts,'factors. No EFA model was fitted because the selected factor count is outside 1 to items - 1. Choose Fixed factors for an alternative.')
+      base$retention_evidence$warning<-paste('Retention selected',paste(counts,collapse=', '),'factors. No EFA model was fitted because the selected factor count is outside 1 to items - 1. Choose Fixed factors for an alternative.')
       return(base)
     }
-    base$selected_factors<-as.integer(counts)
+    base$selected_factors<-as.integer(counts[[1]])
+    base$fitted_factor_counts<-as.list(as.integer(counts))
     base$models<-lapply(counts,function(k) {
       tryCatch({
         qv_stage('efa.factor_model_start',list(factors=k,extraction=extraction,rotation=rotation))
-        fit<-psych::fa(r=r,nfactors=k,n.obs=n_eff,rotate=if(k==1L) 'none' else rotation,fm=extraction,scores='none',warnings=TRUE)
+        fit<-qv366_fa(r=r,nfactors=k,fm=extraction,rotate=if(k==1L) 'none' else rotation,n.obs=n_eff,scores='none',warnings=TRUE)
         if(is.null(fit$loadings)) stop('Factor loadings not returned.')
         l<-as.matrix(unclass(fit$loadings))
         colnames(l)<-paste0('F',seq_len(ncol(l)))
@@ -1627,10 +1824,12 @@ run <- function() {
         srmr<-if(length(lower)&&all(is.finite(lower))) sqrt(mean(lower^2)) else NULL
         rm<-as.numeric(fit$RMSEA)
         finite_scalar<-function(v) if(length(v)==1L&&is.finite(v)) as.numeric(v) else NULL
-        qv_stage('efa.factor_model_finished',list(factors=k,converged=fit$converged,rmsr=fit$rms))
+        qv_stage('efa.factor_model_finished',list(factors=k,converged=fit$qval_convergence$converged,rmsr=fit$rms))
         list(status='SUPPORTED',factors=k,factor_names=as.list(colnames(l)),loadings=rows,
-             model_admissibility=qv307_efa_admissibility(fit),
-             converged=if(length(fit$converged)==1L) isTRUE(fit$converged) else NULL,
+             # build 366: varimax and unrotated solutions have uncorrelated factors by definition.
+             model_admissibility=qv307_efa_admissibility(fit,factor_cor=if(k>1L&&!is.matrix(fit$Phi)&&rotation%in%c('none','varimax')) diag(k) else NULL),
+             converged=fit$qval_convergence$converged,
+             convergence_detail=fit$qval_convergence$detail,extraction=extraction,
              cfi=finite_scalar(fit$CFI),
              tli=finite_scalar(fit$TLI),
              rmsea=if(length(rm)>=1L) finite_scalar(rm[[1]]) else NULL,
@@ -1640,6 +1839,12 @@ run <- function() {
              srmr=srmr,
              rmsr=finite_scalar(fit$rms),
              factor_correlations=if(is.matrix(fit$Phi)) lapply(seq_len(ncol(fit$Phi)),function(j) as.list(as.numeric(fit$Phi[,j]))) else NULL,
+             # dev.351: structure matrix S = Lambda Phi (equals the pattern matrix for orthogonal/no rotation).
+             structure={ph<-if(is.matrix(fit$Phi)&&all(dim(fit$Phi)==ncol(l))) fit$Phi else diag(ncol(l)); S<-l%*%ph; colnames(S)<-colnames(l)
+               lapply(seq_along(vars),function(j) c(list(item=vars[[j]]),as.list(stats::setNames(as.numeric(S[j,]),colnames(S)))))},
+             oblique=is.matrix(fit$Phi)&&ncol(l)>1L,
+             rotation_used=if(k==1L)'none' else rotation,
+             chisq=finite_scalar(fit$STATISTIC),df=finite_scalar(fit$dof),p=finite_scalar(fit$PVAL),bic=finite_scalar(fit$BIC),
              # dev.322: SS loadings and proportion of total item variance per rotated factor
              # (psych::fa definition: diag(Phi %*% t(L) %*% L); colSums(L^2) when orthogonal).
              variance_explained={ph<-if(is.matrix(fit$Phi)&&all(dim(fit$Phi)==ncol(l))) fit$Phi else diag(ncol(l)); ss<-as.numeric(diag(ph%*%t(l)%*%l)); pv<-ss/nrow(l)

@@ -46,7 +46,7 @@ qv_efa_results_text <- function() {
   p1 <- paste0(
     "Exploratory factor analysis was conducted in ", QV$item_analysis_sample_label,
     " (n = ", n, ").", independence_note, " Factor retention was evaluated primarily with parallel analysis (1000 iterations; 95th-percentile comparison), which suggested ",
-    pa_n, if(pa_n == 1L) " factor. MINRES" else " factors. MINRES" solutions with ", if (pa_n > 1L) "oblimin rotation" else "no rotation",
+    pa_n, if(pa_n == 1L) " factor. MINRES" else " factors. MINRES", " solutions with ", if (pa_n > 1L) "oblimin rotation" else "no rotation",
     " were fitted for the suggested solution and neighboring candidate solutions (", candidates, ")."
   )
 
