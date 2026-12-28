@@ -11,7 +11,7 @@ QVal Desktop is not related to the R package Qval, which validates Q-matrices in
 | | |
 |---|---|
 | Engine version | 1.14.1 |
-| Shipped with | QVal Desktop 1.0.0 |
+| Shipped with | QVal Desktop 1.0.1 |
 | R version | 4.5.2 |
 | Authors | Maksims Zolovs, Alīna Zolova (see [AUTHORS](AUTHORS)) |
 
@@ -39,13 +39,13 @@ readxl, openxlsx, ggplot2, psych, GPArotation, lavaan, semTools, pbivnorm, ordin
 
 If you used QVal Desktop in your analysis:
 
-Zolovs, M., & Zolova, A. (2026). *QVal Desktop* (Version 1.0.0) [Computer software]. https://qval.org
+Zolovs, M., & Zolova, A. (2026). *QVal Desktop* (Version 1.0.1) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.25625845
 
 If you refer to the source code of the engine:
 
-Zolovs, M., & Zolova, A. (2026). *QVal statistical engine* (Version 1.0.0) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.25614877
+Zolovs, M., & Zolova, A. (2026). *QVal statistical engine* (Version 1.0.1) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.25614876
 
-The DOI [10.5281/zenodo.25614876](https://doi.org/10.5281/zenodo.25614876) always leads to the latest version of the engine.
+The DOI [10.5281/zenodo.25614876](https://doi.org/10.5281/zenodo.25614876) always leads to the latest version of the engine. The Zenodo page lists the DOI of each version.
 
 Please also cite the R packages listed in your QVal Desktop report.
 

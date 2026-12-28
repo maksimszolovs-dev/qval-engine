@@ -295,3 +295,8 @@ qv307_efa_admissibility <- function(fit, loading_matrix=NULL, communality=NULL, 
     if(length(flags))paste0(paste(flags,collapse="; "),".") else "EFA loadings, communalities, uniqueness and factor correlation checks passed; factor quality still requires review.",
     checks,scope="MINRES EFA",details=list(findings=findings))
 }
+
+# 1.0.1: good fit indices never make an inadmissible solution "supported".
+qv368_inadmissible <- function(fit) !is.null(fit) && inherits(fit,"lavaan") &&
+  identical(tryCatch(qv307_lavaan_admissibility(fit)$status,error=function(e) "UNKNOWN"),"NO")
+QV368_INADMISSIBLE_DECISION <- "NOT INTERPRETABLE: THE MODEL IS INADMISSIBLE"

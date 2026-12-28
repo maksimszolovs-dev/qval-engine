@@ -1427,6 +1427,11 @@ run_cfa_core <- function(input_file) {
   })
 
   severities <- if (nrow(QV$issues)) toupper(as.character(QV$issues$Severity)) else character()
+  # 1.0.1: the decision field agrees with the admissibility check shown on screen.
+  if (qv368_inadmissible(QV$cfa_fit)) {
+    QV$cfa_decision <- QV368_INADMISSIBLE_DECISION
+    if (is.data.frame(QV$cfa_summary) && "Metric" %in% names(QV$cfa_summary)) QV$cfa_summary$Value[QV$cfa_summary$Metric == "Primary model assessment"] <- QV368_INADMISSIBLE_DECISION
+  }
   cfa_decision <- clean_scalar(QV$cfa_decision)
 
   status <- if (!isTRUE(cfa_ok) ||
@@ -1438,6 +1443,7 @@ run_cfa_core <- function(input_file) {
   } else {
     "SUPPORTED"
   }
+  if (identical(status, "SUPPORTED") && identical(cfa_decision, QV368_INADMISSIBLE_DECISION)) status <- "REVIEW_REQUIRED"
 
   qv_desktop_progress("global_item", "Preparing global fit, loadings and item-level evidence.")
 
@@ -1942,6 +1948,15 @@ run_adaptation_original_cfa <- function(input_file) {
     "REVIEW_REQUIRED"
   } else {
     "SUPPORTED"
+  }
+
+  # 1.0.1: good fit indices do not make an inadmissible prespecified model "supported".
+  if (qv368_inadmissible(QV$cfa_fit)) {
+    QV$cfa_decision <- QV368_INADMISSIBLE_DECISION
+    QV$adaptation_original_model_status <- QV368_INADMISSIBLE_DECISION
+    QV$adaptation_original_model_supported <- FALSE
+    if (is.data.frame(QV$cfa_summary) && "Metric" %in% names(QV$cfa_summary)) QV$cfa_summary$Value[QV$cfa_summary$Metric == "Primary model assessment"] <- QV368_INADMISSIBLE_DECISION
+    if (identical(status, "SUPPORTED")) status <- "REVIEW_REQUIRED"
   }
 
   # Desktop D16: reuse the same post-CFA evidence contract as the NEW CFA workspace.

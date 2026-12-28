@@ -155,6 +155,8 @@ add_table<-function(doc,tab,supp=FALSE){
   doc}
 
 REFS<-list(
+  # 1.0.1: QVal Desktop itself; the DOI always leads to the latest version, the version used is stated in the text.
+  qvaldesktop=function() {v<-sub("^QVal Desktop\\s*","",scalar(rpt$metadata$app_version)); paste0("Zolovs, M., & Zolova, A. (2026). QVal Desktop",if(nzchar(v)) paste0(" (Version ",v,")") else ""," [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.25625845")},
   bagozzi1988=function() "Bagozzi, R. P., & Yi, Y. (1988). On the evaluation of structural equation models. Journal of the Academy of Marketing Science, 16(1), 74–94. https://doi.org/10.1007/BF02723327",
   bentler1980=function() "Bentler, P. M., & Bonett, D. G. (1980). Significance tests and goodness of fit in the analysis of covariance structures. Psychological Bulletin, 88(3), 588–606. https://doi.org/10.1037/0033-2909.88.3.588",
   browne1992=function() "Browne, M. W., & Cudeck, R. (1992). Alternative ways of assessing model fit. Sociological Methods & Research, 21(2), 230–258. https://doi.org/10.1177/0049124192021002005",
@@ -316,7 +318,7 @@ ft<-flextable::padding(ft,padding.top=1,padding.bottom=1,padding.left=2,padding.
 ft<-flextable::width(ft,j=1:2,width=c(2.3,page_w[["portrait"]]-2.3)); ft<-flextable::set_table_properties(ft,layout="fixed",width=0)
 doc<-flextable::body_add_flextable(doc,ft,align="left")
 
-refs<-unique(vec(rpt$references))
+refs<-unique(c("qvaldesktop",vec(rpt$references)))
 refs<-refs[refs %in% names(REFS)]
 if(length(refs)){
   doc<-heading(doc,"References")

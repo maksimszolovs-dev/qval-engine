@@ -127,6 +127,40 @@ qv_matrix_diag <- function(R) {
        maximum_absolute_offdiagonal=if(ncol(R)>1L) max(abs(R[upper.tri(R)]),na.rm=TRUE) else NULL)
 }
 fail <- function(message) stop(message, call.=FALSE)
+# 1.0.1: messages about unusable items always name the items. Returns the names of the
+# items without any valid response (empty) and with only one observed value (constant).
+qv368_item_problems <- function(x) {
+  u <- vapply(seq_len(ncol(x)),function(j){v<-x[,j];length(unique(v[is.finite(v)]))},integer(1))
+  list(empty=colnames(x)[u==0L],constant=colnames(x)[u==1L])
+}
+qv368_names <- function(z) paste(z,collapse=', ')
+qv368_stop_unusable <- function(x, analysis, complete=FALSE) {
+  p <- qv368_item_problems(x); m <- character()
+  if(length(p$empty)) m <- c(m,paste0('No valid responses in: ',qv368_names(p$empty),'.'))
+  if(length(p$constant)) m <- c(m,paste0(if(complete) 'Among participants who answered all selected items, everyone gave the same response to: ' else 'All responses are the same (zero variance) in: ',qv368_names(p$constant),'.'))
+  if(length(m)) fail(paste0(analysis,' cannot run. ',paste(m,collapse=' '),' Check the data and the missing codes, or remove the item(s) from the analysis.'))
+  invisible(NULL)
+}
+# 1.0.1: warnings about the data that do not stop the analysis (shown above the Manual results).
+qv368_data_warnings <- function(x, module, df, id_column=NULL) {
+  out <- character()
+  if(length(id_column)==1L && !is.na(id_column) && nzchar(id_column) && id_column %in% names(df) && !module %in% c('test_retest','longitudinal')) {
+    id <- trimws(as.character(df[[id_column]])); id <- id[!is.na(id)&nzchar(id)]
+    tab <- table(id); rep_id <- names(tab)[tab>1L]
+    if(length(rep_id)) out <- c(out,sprintf('Repeated participant ID in %s: %s%s. QVal treated every row as a different person. If a row was entered twice, delete the copy. If the file holds several time points, analyze one time point at a time.',
+      id_column,paste(sprintf('%s (%d rows)',utils::head(rep_id,10L),as.integer(tab[utils::head(rep_id,10L)])),collapse=', '),
+      if(length(rep_id)>10L) sprintf(' and %d more',length(rep_id)-10L) else ''))
+  }
+  if(module %in% c('efa','cfa','consistency') && ncol(x)>1L) {
+    pairs <- character()
+    for(j in seq_len(ncol(x)-1L)) for(k in seq.int(j+1L,ncol(x))) {
+      ok <- is.finite(x[,j])&is.finite(x[,k])
+      if(sum(ok)>=10L && length(unique(x[ok,j]))>1L && all(x[ok,j]==x[ok,k])) pairs <- c(pairs,paste(colnames(x)[j],'and',colnames(x)[k]))
+    }
+    if(length(pairs)) out <- c(out,paste0('Identical items: ',paste(pairs,collapse='; '),'. Everyone who answered both items gave the same response to them, so the second item adds no information and can create an artificial factor or raise reliability. Check whether a column was copied by mistake, and keep only one item of each pair.'))
+  }
+  out
+}
 
 # dev.315: honest stop for a non-positive-definite EFA matrix ------------------
 # QVal does not smooth a non-positive-definite (NPD) matrix for EFA: with SMC-
@@ -1246,6 +1280,7 @@ run <- function() {
   })
   base<-list(status='SUPPORTED',module=module,source_sheet=attr(df,'source_sheet'),n_total=n,variables=as.list(vars),
              item_statistics=item_stats,item_metadata=item_checks,method='Complete raw responses; declared missing codes and reverse-scoring applied.')
+  base$data_warnings<-as.list(qv368_data_warnings(x,module,df,cfg$id_column))
   if(module=='test_retest') return(qv_run_manual_test_retest(cfg,df,x,vars,base))
   if(module=='longitudinal') return(qv_run_manual_longitudinal(cfg,df,x,vars,base))
   if(module=='known_groups') return(qv_run_manual_known_groups(cfg,df,x,vars,base))
@@ -1435,6 +1470,9 @@ run <- function() {
       it<-groups[[fac]];k<-length(it)
       xx<-as.data.frame(x[,it,drop=FALSE]);xx<-xx[stats::complete.cases(xx),,drop=FALSE]
       n_eff<-nrow(xx); warnings<-character()
+      bad<-qv368_item_problems(x[,it,drop=FALSE])
+      if(length(bad$empty)) warnings<-c(warnings,paste0('No valid responses in: ',qv368_names(bad$empty),'. The coefficients cannot be calculated until this item is removed or corrected.'))
+      if(length(bad$constant)) warnings<-c(warnings,paste0('All responses are the same in: ',qv368_names(bad$constant),'. This item adds no information to the scale.'))
       a<-alpha_for(xx)
       ordinal_ok<-all(vapply(it,function(itm)meta[[itm]]$response_type %in% c('Ordinal','Binary'),logical(1)))
       ao<-NULL
@@ -1514,7 +1552,9 @@ run <- function() {
     if(treat=='ordinal' && length(categorical_items)!=length(vars)) fail('Categorical CFA requires all selected indicators declared Ordinal or Binary.')
 
     effective_types <- if(treat=='continuous')setNames(rep('CONTINUOUS',length(vars)),vars) else item_types
+    qv368_stop_unusable(x,'CFA')
     complete <- if(miss=='listwise')x[stats::complete.cases(x),,drop=FALSE] else x
+    if(miss=='listwise' && nrow(complete)>=20L) qv368_stop_unusable(complete,'CFA',complete=TRUE)
     n_eff <- nrow(complete)
     if(n_eff < 20L) fail('At least 20 analytical observations are required for Manual CFA estimation; larger samples may be necessary for valid inference.')
     d <- as.data.frame(complete)
@@ -1667,11 +1707,12 @@ run <- function() {
     seed<-as.integer(cfg_efa$seed)
     if(length(niter)!=1L||is.na(niter)||niter<100L||niter>5000L) fail('Parallel analysis iterations must be between 100 and 5000.')
     if(length(seed)!=1L||is.na(seed)) fail('A valid integer seed is required.')
+    qv368_stop_unusable(x,'EFA')
     if(missing=='listwise') {
       xx<-x[stats::complete.cases(x),,drop=FALSE]
       n_eff<-nrow(xx)
       if(n_eff<=ncol(xx)+1) fail('Insufficient complete cases for the selected number of items.')
-      if(any(apply(xx,2,stats::sd)==0)) fail('A selected item has zero variance in complete records.')
+      qv368_stop_unusable(xx,'EFA',complete=TRUE)
       if(correlation %in% c('pearson','spearman')) {
         r<-stats::cor(xx,method=correlation)
       } else if(correlation=='mixed') {
@@ -1707,7 +1748,8 @@ run <- function() {
       }
     } else {
       xx<-x;n_eff<-nrow(xx)
-      if(any(colSums(is.finite(xx))<3)) fail('At least one item has fewer than three valid responses.')
+      few<-colnames(xx)[colSums(is.finite(xx))<3]
+      if(length(few)) fail(paste0('EFA cannot run. Fewer than three valid responses in: ',qv368_names(few),'.'))
       if(correlation %in% c('polychoric','tetrachoric','mixed')) {
         if(!exists('qv_efa_shared_cor',mode='function')) fail('Shared EFA correlation engine is missing.')
         shared <- tryCatch(qv_efa_shared_cor(xx,
@@ -1725,6 +1767,14 @@ run <- function() {
       npd_data <- tryCatch({z <- as.data.frame(xx); if(is.null(colnames(r))) NULL else {names(z) <- colnames(r); z}}, error=function(e) NULL)
       npd <- qv315_npd_diagnosis(r, npd_data)
       fail(paste(npd$message, npd$action))
+    }
+    # 1.0.1: two (almost) identical items can pass a polychoric matrix; name them instead of staying silent.
+    near<-which(abs(r)>=0.95 & upper.tri(r),arr.ind=TRUE)
+    # exactly identical items are already named by qv368_data_warnings()
+    if(nrow(near)) near<-near[!apply(near,1L,function(p){ok<-is.finite(x[,p[1]])&is.finite(x[,p[2]]);all(x[ok,p[1]]==x[ok,p[2]])}),,drop=FALSE]
+    if(nrow(near)) {
+      txt<-sprintf('%s and %s (r = %.2f)',vars[near[,1]],vars[near[,2]],r[near])
+      base$data_warnings<-c(base$data_warnings,list(paste0('Almost the same item twice: ',paste(txt,collapse='; '),'. A correlation of 0.95 or higher in absolute value means that the two items measure practically the same thing. They can form a factor of their own and distort the loadings. Compare the wording and consider keeping only one item of each pair.')))
     }
     if(missing %in% c('listwise','pairwise')) {
       kmo<-tryCatch(psych::KMO(r),error=function(e) NULL)
@@ -1869,9 +1919,10 @@ run <- function() {
   }
   # Raw Cronbach alpha on item scores; listwise complete cases, no implicit imputation.
   if(length(vars)<2) fail('Alpha requires at least two items.')
+  qv368_stop_unusable(x,'Alpha')
   z<-x[stats::complete.cases(x),,drop=FALSE]
   if(nrow(z)<3) fail('At least three complete records required for raw alpha.')
-  if(any(apply(z,2,stats::sd)==0)) fail('A selected item has zero variance in complete records.')
+  qv368_stop_unusable(z,'Alpha',complete=TRUE)
   total<-rowSums(z)
   total_var<-stats::var(total)
   if(!is.finite(total_var)||total_var<=0) fail('The total score variance is non-positive; raw alpha cannot be estimated.')

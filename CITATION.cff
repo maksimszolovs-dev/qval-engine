@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "If you use QVal Desktop, please cite QVal Desktop as shown below, together with the R packages listed in your QVal Desktop report."
 title: "QVal statistical engine"
 type: software
-version: "1.0.0"
+version: "1.0.1"
 license: GPL-3.0-or-later
 doi: 10.5281/zenodo.25614876
 url: "https://qval.org"
@@ -15,8 +15,9 @@ authors:
 preferred-citation:
   type: software
   title: "QVal Desktop"
-  version: "1.0.0"
+  version: "1.0.1"
   year: 2026
+  doi: 10.5281/zenodo.25625845
   url: "https://qval.org"
   authors:
     - family-names: Zolovs
